@@ -99,7 +99,7 @@
 
     const next = get('lesson-next');
     next.hidden = false;
-    next.textContent = 'Tiếp tục';
+    next.textContent = 'Sang bước tiếp theo';
     next.target = '_self';
     next.href = '#' + panels[Math.min(index + 1, panels.length - 1)].id;
 
@@ -151,7 +151,7 @@
       next.hidden = Boolean(moodle && !flow.diaryOpened);
       next.textContent = 'Vào quầy của Sóc';
       next.href = moodle ? moodle.url('/mod/scorm/view.php?id=66') : 'quay-mon-ngon/index.html?flow=lesson1';
-      next.target = moodle ? '_top' : '_self';
+      next.target = '_top';
     }
     get('shared-device').hidden = !fields.some(field => field.matches('textarea,input') && field.value) &&
       !flow.examplesOpened && !flow.translateOpened && !flow.oceanOpened;
@@ -344,3 +344,4 @@
   });
   route(false);
 })();
+

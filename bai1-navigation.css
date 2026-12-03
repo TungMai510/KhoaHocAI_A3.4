@@ -1,0 +1,36 @@
+.bai1-navigation {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  padding: .65rem 1rem;
+  background: #eef5e8;
+  border-bottom: 1px solid #bac9a9;
+  font: 700 1rem/1.35 system-ui, sans-serif;
+}
+
+.bai1-navigation a,
+.bai1-navigation button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: .35rem .8rem;
+  border: 1px solid #729980;
+  border-radius: .65rem;
+  background: #fffef7;
+  color: #204c38;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.bai1-navigation :focus-visible {
+  outline: 3px solid #a45b21;
+  outline-offset: 2px;
+}
+
+.has-bai1-navigation > .azota-toolbar {
+  display: none;
+}
