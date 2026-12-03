@@ -23,7 +23,14 @@
     .evidence-viewer .fallback-hotspot{position:absolute;padding:0;min-height:44px;width:48px;height:44px;border:2px dashed transparent;background:transparent;transform:translate(-50%,-50%);border-radius:50%;z-index:2}
     .evidence-viewer .fallback-hotspot:hover,.evidence-viewer .fallback-hotspot:focus-visible{border-color:#286b48;background:#fff3b44d}
     .evidence-viewer .model-mode{border:0;background:transparent;text-decoration:underline;font-size:.8rem;display:block;margin:6px auto 0}
+    .evidence-viewer .opened-can-2d{width:120px;height:98px;margin:12px auto;position:relative;border:6px double #667b75;border-radius:48%;background:linear-gradient(135deg,#f1fff7,#97aaa5)}
+    .evidence-viewer .opened-can-2d::before{content:'';position:absolute;left:30%;top:15%;width:40%;height:34%;border-radius:50%;background:#233931}
+    .evidence-viewer .opened-can-2d::after{content:'';position:absolute;left:36%;top:49%;width:20%;height:27%;border:7px solid #e6efeb;border-radius:45%;box-shadow:1px 3px 4px #526b60;transform:rotate(-18deg)}
     .evidence-viewer .model-rotate{font-size:1rem;padding:5px 14px;min-width:44px}
+    .evidence-viewer .can-splash{position:absolute;z-index:3;top:24%;left:50%;pointer-events:none}
+    .evidence-viewer .can-splash i{position:absolute;width:10px;height:14px;border-radius:65% 65% 55% 55%;background:#55cdeb;box-shadow:inset 2px 2px #d2faff;animation:can-spray .9s ease-out both}
+    @keyframes can-spray{0%{transform:scale(.45);opacity:0}20%{opacity:1}55%{transform:translate(var(--spray-x),var(--spray-y));opacity:1}100%{transform:translate(var(--drift-x),48px) scale(.7);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.evidence-viewer .can-splash{display:none}}
     .evidence-viewer .model-lid-btn{font-size:.9rem;font-weight:700;background:#fff5c4;border-color:#cfa83c}
     @media(max-width:500px){.evidence-viewer .model-stage{height:280px;min-height:230px}.evidence-viewer .clue-options{gap:5px}.evidence-viewer .clue-options button{padding:7px;font-size:.78rem;flex-basis:85px}.evidence-viewer .model-instruction{font-size:.77rem}.evidence-viewer .model-tools{gap:5px}.evidence-viewer .model-rotate{padding:6px 11px}}
   `;
@@ -40,6 +47,7 @@
       </div>
     </div>
     <div class="model-tools" aria-label="Xoay và phóng to vật chứng">
+      <button class="model-rotate" data-rotate="spin">Xoay 360°</button>
       <button class="model-rotate model-lid-btn" data-rotate="lid" aria-label="Xem phần nắp">Xem phần nắp</button>
       <button class="model-rotate" data-rotate="left" aria-label="Xoay sang trái">↶</button>
       <button class="model-rotate" data-rotate="right" aria-label="Xoay sang phải">↷</button>
@@ -57,10 +65,17 @@
     </div>
     <button id="model-fallback" class="model-mode">Dùng ảnh thay thế</button>`;
     const canvas = host.querySelector('canvas'), fallback = host.querySelector('.fallback-art');
+    const openedArt = document.createElement('p');
+    openedArt.hidden = true;
+    openedArt.className = 'opened-can-2d';
+    openedArt.setAttribute('role','img');
+    openedArt.setAttribute('aria-label','Nhìn từ trên xuống: khoen đã bật lên, để lộ lỗ uống trên nắp.');
+    fallback.after(openedArt);
     const instruction = host.querySelector('.model-instruction'), toggle = host.querySelector('#model-fallback');
-    const tools = host.querySelector('.model-tools');
+    const tools = host.querySelectorAll('[data-rotate]');
     let gl, program, buffer, ro, yaw = -.42, pitch = .28, zoom = 1, destroyed = false, pointer = null, mode = '2d';
     let vertices = [], faces = [], selectedClue = null;
+    let spinning = 0, opened = false, opening = 0;
     const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
     function choose(part) {
       if (destroyed) return;
@@ -72,11 +87,12 @@
     host.querySelectorAll('[data-hotspot]').forEach(b=>b.onclick=()=>choose(b.dataset.hotspot));
     function changeView(view) {
       mode = view; host.dataset.view = view;
-      canvas.hidden = view !== '3d'; fallback.hidden = view === '3d'; tools.hidden = view !== '3d';
+      canvas.hidden = view !== '3d'; fallback.hidden = view === '3d'; tools.forEach(button => { button.hidden = view !== '3d' && !['zoom-in', 'zoom-out', 'reset'].includes(button.dataset.rotate); });
       toggle.textContent = view === '3d' ? 'Dùng ảnh thay thế' : gl ? 'Trở lại mô hình 3D' : 'Đang dùng ảnh tương tác';
       toggle.hidden = !gl;
-      instruction.textContent = view === '3d' ? 'Kéo để xoay · Bấm Xem phần nắp hoặc chạm vào chi tiết.' : 'Chạm một chi tiết trong ảnh, hoặc chọn bằng các nút bên dưới.';
-      if(view === '3d') render(); else positionHotspots();
+      instruction.textContent = view === '3d' ? 'Kéo để xoay. Bấm + hoặc − để đổi kích thước.' : 'Bấm + hoặc − để đổi kích thước. Chạm vào ảnh để chọn chi tiết.';
+      openedArt.hidden = view === '3d' || !opened;
+      render();
     }
     toggle.onclick=()=>changeView(mode==='3d'?'2d':'3d');
 
@@ -120,14 +136,18 @@
     cylinder(.69,1.03,1.10,silver,'body',.70);disk(.70,1.10,silver,'body');
     ring(.70,.70,.027,1.10,0,silver,'body');ring(.63,.63,.014,1.107,0,darkSilver,'body');
     ring(.70,.70,.025,-1.10,0,silver,'base');disk(.65,-1.13,darkSilver,'base');
-    // Dark scored drink opening beside the ring, shaped in the lid plane.
-    for(let i=0;i<50;i++){const t=i/50*Math.PI*2,t2=(i+1)/50*Math.PI*2;triangle([0,1.114,-.28],[.19*Math.cos(t),1.114,-.28+.22*Math.sin(t)],[.19*Math.cos(t2),1.114,-.28+.22*Math.sin(t2)],[.12,.22,.17],'tab');}
+    const holeStart = vertices.length;
+    // Scored drink opening beside the ring, shaped in the lid plane.
+    for(let i=0;i<50;i++){const t=i/50*Math.PI*2,t2=(i+1)/50*Math.PI*2;triangle([0,1.114,-.28],[.19*Math.cos(t),1.114,-.28+.22*Math.sin(t)],[.19*Math.cos(t2),1.114,-.28+.22*Math.sin(t2)],silver,'tab');}
+    const holeEnd = vertices.length;
     ring(.19,.22,.013,1.118,-.28,darkSilver,'tab');
     // Raised pull-tab ring, lever bridge, and central rivet.
+    const tabStart = vertices.length;
     ring(.145,.225,.038,1.164,.16,brightTab,'tab');
     box(-.11,.11,1.14,1.178,-.16,.04,brightTab,'tab');
     box(-.135,-.065,1.142,1.18,-.03,.12,silver,'tab');
     box(.065,.135,1.142,1.18,-.03,.12,silver,'tab');
+    const tabEnd = vertices.length;
     cylinder(.06,1.12,1.192,gold,'tab',.06,28);
     disk(.06,1.192,gold,'tab',28);
     // Gold circular leaf label, gently curved around the front of the body.
@@ -157,7 +177,8 @@
     }
     function render() {
       host.dataset.yaw=yaw.toFixed(3); host.dataset.pitch=pitch.toFixed(3); host.dataset.zoom=zoom.toFixed(2);
-      if(!gl || mode!=='3d' || destroyed) return;
+      if(mode==='2d'){fallback.querySelector('img').style.transform='scale('+zoom+')';positionHotspots();return;}
+      if(!gl || destroyed) return;
       const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
       if(!w||!h)return;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
       gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -209,7 +230,60 @@
     canvas.onpointerup=ev=>{if(!pointer||pointer.id!==ev.pointerId)return;if(!pointer.moved){const r=canvas.getBoundingClientRect(),part=hitTest(ev.clientX-r.left,ev.clientY-r.top);if(part)choose(part);}pointer=null;};
     canvas.onpointercancel=()=>{pointer=null;};
     canvas.addEventListener('wheel',ev=>{if(mode!=='3d')return;ev.preventDefault();zoom=clamp(zoom+(ev.deltaY<0?.12:-.12),.8,1.75);render();},{passive:false});
+    function spin(){
+      if(!gl || mode!=='3d')return;
+      const start=performance.now(), from=yaw;
+      cancelAnimationFrame(spinning);
+      const move=now=>{
+        if(destroyed || mode!=='3d')return;
+        const progress=Math.min((now-start)/1250,1);
+        yaw=from+Math.PI*2*progress;
+        render();
+        if(progress<1)spinning=requestAnimationFrame(move);
+      };
+      spinning=requestAnimationFrame(move);
+    }
+    function openTab(){
+      if(opened || destroyed)return;
+      opened=true;
+      host.dataset.opened='true';
+      const splash=document.createElement('div');
+      splash.className='can-splash';
+      splash.setAttribute('aria-hidden','true');
+      for(const [x,y] of [[-83,-51],[-52,-75],[-20,-92],[16,-86],[47,-70],[77,-50]]){
+        const drop=document.createElement('i');
+        drop.style.setProperty('--spray-x',x+'px');
+        drop.style.setProperty('--spray-y',y+'px');
+        drop.style.setProperty('--drift-x',x*1.22+'px');
+        splash.append(drop);
+      }
+      host.querySelector('.model-stage').append(splash);
+      setTimeout(()=>splash.remove(),1000);
+      if(!gl || mode!=='3d'){openedArt.hidden=false;return;}
+      turn('lid');
+      const start=performance.now();
+      const colors=[.07,.12,.10];
+      const move=now=>{
+        if(!gl || destroyed)return;
+        const progress=Math.min((now-start)/320,1);
+        const angle=.97*(1-(1-progress)**2), cos=Math.cos(angle), sin=Math.sin(angle);
+        const view=new Float32Array(vertices);
+        for(let i=holeStart;i<holeEnd;i+=9) colors.forEach((v,c)=>{view[i+6+c]=silver[c]+(v-silver[c])*progress;});
+        for(let i=tabStart;i<tabEnd;i+=9){
+          const y=vertices[i+1]-1.15, z=vertices[i+2]+.03;
+          view[i+1]=1.15+y*cos+z*sin;view[i+2]=-.03-y*sin+z*cos;
+          view[i+4]=vertices[i+4]*cos+vertices[i+5]*sin;
+          view[i+5]=-vertices[i+4]*sin+vertices[i+5]*cos;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, view, gl.DYNAMIC_DRAW);
+        render();
+        if(progress<1)opening=requestAnimationFrame(move);
+      };
+      opening=requestAnimationFrame(move);
+    }
     function turn(dir){
+      if(dir==='spin'){spin();return;}
       if(dir==='reset'){yaw=-.42;pitch=.28;zoom=1;}
       if(dir==='lid'){yaw=-.22;pitch=.88;zoom=1.35;}
       if(dir==='left')yaw-=.35;
@@ -224,13 +298,25 @@
     canvas.onkeydown=ev=>{const key={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Home:'reset','+':'zoom-in','=':'zoom-in','-':'zoom-out','_':'zoom-out',l:'lid',L:'lid'}[ev.key];if(key){ev.preventDefault();turn(key);}};
     canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();gl=null;changeView('2d');});
     ro=new ResizeObserver(()=>{render();positionHotspots();});ro.observe(host);
-    function positionHotspots(){const r=fallback.getBoundingClientRect();if(!r.width||!r.height)return;const width=Math.min(r.width,r.height*440/360),height=width*360/440,left=(r.width-width)/2,top=(r.height-height)/2;const points={tab:[.465,.225],body:[.50,.55],base:[.50,.805]};for(const b of host.querySelectorAll('[data-hotspot]')){const p=points[b.dataset.hotspot];b.style.left=`${left+p[0]*width}px`;b.style.top=`${top+p[1]*height}px`;}}
+    function positionHotspots(){const r=fallback.getBoundingClientRect();if(!r.width||!r.height)return;const width=Math.min(r.width,r.height*440/360),height=width*360/440,left=(r.width-width)/2,top=(r.height-height)/2;const points={tab:[.465,.225],body:[.50,.55],base:[.50,.805]};for(const b of host.querySelectorAll('[data-hotspot]')){const p=points[b.dataset.hotspot];b.style.left=`${left+(.5+(p[0]-.5)*zoom)*width}px`;b.style.top=`${top+(.5+(p[1]-.5)*zoom)*height}px`;}}
     fallback.querySelector('img').onload=positionHotspots;
     host.dataset.yaw=yaw.toFixed(3);host.dataset.pitch=pitch.toFixed(3);host.dataset.zoom=zoom.toFixed(2);
     return {
+      rotateByHand(dx, dy){
+        if (mode !== '3d' || destroyed) return;
+        yaw += dx;
+        pitch = clamp(pitch + dy, -.45, 1.15);
+        render();
+      },
+      zoomByHand(scale){
+        if(destroyed)return;
+        zoom=clamp(zoom*scale,.8,1.75);
+        render();
+      },
+      openTab,
       reset(){yaw=-.42;pitch=.28;zoom=1;selectedClue=null;host.querySelectorAll('[data-clue]').forEach(b=>b.setAttribute('aria-pressed','false'));render();},
       useFallback(){changeView('2d');positionHotspots();},
-      destroy(){destroyed=true;ro.disconnect();if(gl){gl.deleteBuffer(buffer);gl.deleteProgram(program);}host.replaceChildren();},
+      destroy(){destroyed=true;cancelAnimationFrame(spinning);cancelAnimationFrame(opening);ro.disconnect();if(gl){gl.deleteBuffer(buffer);gl.deleteProgram(program);}host.replaceChildren();},
       get mode(){return mode;},get selected(){return selectedClue;}
     };
   }

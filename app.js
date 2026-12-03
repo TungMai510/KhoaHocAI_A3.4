@@ -39,30 +39,63 @@ if(page==='explore'){
 }
 
 if(page==='challenge'){
-  let guess=null,clueFound=false,solved=false,viewer=null;
+  let guess=null,clueFound=false,solved=false,viewer=null,liftMode=false,canOpened=false;
   let cameraActive=false,mediaStream=null,handLandmarker=null,rafId=0;
-  let cursorNormX=.5,cursorNormY=.5,cursorReady=false,dwellTarget=null,dwellStart=0,gestureLocked=null;
-  const DWELL_MS=1000,RING_LEN=150.8,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  let cameraRequest=0,cameraStarting=false,grip=null,twoHand=null,lastFrameAt=0;
+  let signChoice=null,signStart=0,confirmedSign=null;
+  const SIGN_MS=1000,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
-  function updateDwellRing(target,progress){
-    const pct=clamp(progress,0,1);
-    const fg=$('cursor-ring-fg');
-    if(fg)fg.style.strokeDashoffset=String(RING_LEN*(1-pct));
-    document.querySelectorAll('[data-verdict]').forEach(b=>{
-      b.classList.toggle('gesture-hover',b.dataset.verdict===target&&pct>0);
-    });
+  function showSign(choice,progress=0){
+    $('camera-choice').hidden=!choice;
+    const label=choice ? 'Đang chọn: '+choice : '';
+    if($('camera-choice-label').textContent!==label)$('camera-choice-label').textContent=label;
+    $('camera-choice-progress').value=progress;
   }
-  function cancelDwell(){dwellTarget=null;dwellStart=0;updateDwellRing(null,0);}
+  function clearSign(){
+    signChoice=null;
+    confirmedSign=null;
+    showSign(null);
+  }
+  const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function answerSign(hand){
+    const wrist=hand[0];
+    const palm=pointDistance(wrist,hand[9]);
+    if(palm<.025)return null;
+    function extended(base){
+      const [joint,tip]=[hand[base+1],hand[base+3]];
+      return pointDistance(tip,hand[base])>=.70*palm &&
+        pointDistance(tip,wrist)>=pointDistance(joint,wrist)+.20*palm;
+    }
+    if(!extended(5)||extended(13)||extended(17))return null;
+    if(!extended(9))return 'Chai';
+    return pointDistance(hand[8],hand[12])>=.24*palm ? 'Lon' : null;
+  }
+  function followSign(choice,now){
+    if(!choice){clearSign();return;}
+    if(confirmedSign===choice)return;
+    if(signChoice!==choice){signChoice=choice;signStart=now;}
+    const progress=clamp((now-signStart)/SIGN_MS,0,1);
+    showSign(choice,progress);
+    if(progress===1){
+      confirmedSign=choice;
+      showSign(null);
+      submitVerdict(choice,true);
+    }
+  }
   function stopCamera(msg=''){
-    cameraActive=false;
+    cameraRequest++;
+    cameraStarting=false;cameraActive=false;grip=null;twoHand=null;lastFrameAt=0;
+    liftMode=false;$('lift-can').hidden=true;$('lift-can').setAttribute('aria-pressed','false');
     if(rafId){cancelAnimationFrame(rafId);rafId=0;}
-    cancelDwell();cursorReady=false;
+    clearSign();
+    $('camera-preview').hidden=true;
+    $('camera-sign-guide').hidden=true;
+    $('camera-off-tip').hidden=false;
     const video=$('camera-video');
     if(video){try{video.pause();}catch(_){}video.srcObject=null;}
     if(mediaStream){try{mediaStream.getTracks().forEach(t=>t.stop());}catch(_){}mediaStream=null;}
     if(handLandmarker&&typeof handLandmarker.close==='function'){try{handLandmarker.close();}catch(_){}handLandmarker=null;}
-    if($('hand-cursor'))$('hand-cursor').hidden=true;
-    if($('camera-toggle-btn')){$('camera-toggle-btn').setAttribute('aria-expanded','false');$('camera-toggle-btn').hidden=false;}
+    if($('camera-toggle-btn')){$('camera-toggle-btn').setAttribute('aria-expanded','false');$('camera-toggle-btn').hidden=false;$('camera-toggle-btn').disabled=false;}
     if($('camera-stop-btn'))$('camera-stop-btn').hidden=true;
     if(msg&&$('camera-status')){feedback('camera-status',msg);}
     else if($('camera-panel'))$('camera-panel').hidden=true;
@@ -72,77 +105,123 @@ if(page==='challenge'){
     const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs');
     const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm');
     const modelAssetPath='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-    try{return await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath,delegate:'GPU'},runningMode:'VIDEO',numHands:1});}
-    catch(_){return await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath,delegate:'CPU'},runningMode:'VIDEO',numHands:1});}
+    try{return await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath,delegate:'GPU'},runningMode:'VIDEO',numHands:2});}
+    catch(_){return await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath,delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
+  }
+  function pinchInfo(hand){
+    if(!hand?.[8])return null;
+    const [wrist,thumb,tip,knuckle]=[hand[0],hand[4],hand[8],hand[9]];
+    const palm=Math.hypot(wrist.x-knuckle.x,wrist.y-knuckle.y);
+    return {x:1-(thumb.x+tip.x)/2,y:(thumb.y+tip.y)/2,
+      amount:Math.hypot(thumb.x-tip.x,thumb.y-tip.y)/Math.max(palm,.025)};
+  }
+  function cameraHint(){
+    return (viewer?.mode==='3d' ? 'Chụm ngón cái và ngón trỏ một tay, rồi kéo để xoay. ' : '') +
+      'Chụm ngón cái và ngón trỏ ở mỗi tay. Tách hoặc khép hai tay để đổi kích thước.' +
+      (viewer?.mode==='3d' ? ' Xoay hai tay quanh nhau để xoay lon ngang.' : '');
   }
   function processHandFrame(){
     if(!cameraActive||!handLandmarker)return;
-    const video=$('camera-video'),arena=$('verdict-arena'),cursor=$('hand-cursor');
-    if(video&&(video.readyState>=2||video.srcObject)&&arena&&cursor){
-      const now=performance.now();
+    const video=$('camera-video');
+    const now=performance.now();
+    if(video&&video.readyState>=2&&now-lastFrameAt>=42){
+      lastFrameAt=now;
       let res=null;try{res=handLandmarker.detectForVideo(video,now);}catch(_){}
       const lm=res?.landmarks;
       const cnv=$('camera-canvas');
       if(cnv){
         const ctx=cnv.getContext('2d');ctx.clearRect(0,0,cnv.width,cnv.height);
-        if(lm?.length&&lm[0][8]){
-          const tip=lm[0][8];
+        for(const hand of lm||[]){
+          if(!hand[8])continue;
+          const tip=hand[8];
           ctx.beginPath();ctx.arc((1-tip.x)*cnv.width,tip.y*cnv.height,8,0,Math.PI*2);
           ctx.fillStyle='#ff6b35';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
         }
       }
-      if(lm?.length&&lm[0][8]){
-        const tip=lm[0][8],rx=clamp(1-tip.x,0,1),ry=clamp(tip.y,0,1);
-        if(!cursorReady){cursorNormX=rx;cursorNormY=ry;cursorReady=true;}
-        else{cursorNormX+=(rx-cursorNormX)*.45;cursorNormY+=(ry-cursorNormY)*.45;}
-        const ar=arena.getBoundingClientRect(),lx=cursorNormX*ar.width,ly=cursorNormY*ar.height;
-        const sx=ar.left+lx,sy=ar.top+ly;
-        cursor.hidden=false;cursor.style.left=`${lx}px`;cursor.style.top=`${ly}px`;
-        let hovered=null;
-        for(const b of document.querySelectorAll('[data-verdict]')){
-          const br=b.getBoundingClientRect();
-          if(sx>=br.left&&sx<=br.right&&sy>=br.top&&sy<=br.bottom){hovered=b.dataset.verdict;break;}
+      const first=pinchInfo(lm?.[0]),second=pinchInfo(lm?.[1]);
+      const limit=twoHand ? .42 : .30;
+      if(viewer&&first?.amount<limit&&second?.amount<limit){
+        const dx=second.x-first.x,dy=second.y-first.y;
+        const gap=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+        if(liftMode){
+          const pair=[first,second].sort((a,b)=>a.x-b.x);
+          if(!twoHand)twoHand={pair};
+          const [left,right]=pair;
+          const [leftStart,rightStart]=twoHand.pair;
+          const leftLift=leftStart.y-left.y,rightLift=rightStart.y-right.y;
+          const leftSteady=Math.hypot(left.x-leftStart.x,leftLift)<.055;
+          const rightSteady=Math.hypot(right.x-rightStart.x,rightLift)<.055;
+          if((leftSteady&&rightLift>.085)||(rightSteady&&leftLift>.085))openCan();
+        }else{
+          if(twoHand&&gap>.07){
+            viewer.zoomByHand(clamp(gap/twoHand.gap,.9,1.1));
+            const delta=angle-twoHand.angle;
+            // The angle of the line is unchanged when the tracker swaps hand order.
+            const turn=Math.atan2(Math.sin(2*delta),Math.cos(2*delta))/2;
+            if(Math.abs(turn)>.015)viewer.rotateByHand(clamp(turn*2.2,-.28,.28),0);
+          }
+          twoHand=gap>.07 ? {gap,angle} : null;
         }
-        if(!hovered){gestureLocked=null;cancelDwell();}
-        else if(gestureLocked===hovered){cancelDwell();}
-        else{
-          if(dwellTarget!==hovered){dwellTarget=hovered;dwellStart=now;}
-          const elapsed=now-dwellStart,prog=clamp(elapsed/DWELL_MS,0,1);
-          updateDwellRing(hovered,prog);
-          if(elapsed>=DWELL_MS){
-            gestureLocked=hovered;cancelDwell();
-            const btn=document.querySelector(`[data-verdict="${hovered}"]`);
-            btn?.click();
-            return;
+        grip=null;clearSign();
+        rafId=requestAnimationFrame(processHandFrame);
+        return;
+      }
+      twoHand=null;
+      const canGrip=first && (viewer?.mode==='3d' || liftMode) && first.amount < (grip ? .42 : .27);
+      if(canGrip){
+        const {x,y}=first;
+        if(liftMode){
+          if(grip&&grip.y-y>.085)openCan();
+        }else if(grip){
+          const dx=clamp((x-grip.x)*.45,-.04,.04),dy=clamp((y-grip.y)*.45,-.04,.04);
+          if(Math.abs(dx)+Math.abs(dy)>.0015){
+            viewer.rotateByHand(dx*11,dy*8);
+            grip.x+=dx;grip.y+=dy;
           }
         }
+        if(!grip)grip={x,y};
+        clearSign();
       }else{
-        cursor.hidden=true;cursorReady=false;gestureLocked=null;cancelDwell();
+        const canChoose=viewer&&!solved&&!liftMode&&lm?.length===1&&first?.amount>=.42;
+        grip=null;
+        followSign(canChoose ? answerSign(lm[0]) : null,now);
       }
     }
     if(cameraActive)rafId=requestAnimationFrame(processHandFrame);
   }
   async function startCamera(){
-    if(cameraActive){stopCamera();return;}
+    if(cameraStarting||cameraActive)return;
     const panel=$('camera-panel');
     panel.hidden=false;
-    feedback('camera-status','Đang chuẩn bị camera...');
     if(!navigator.mediaDevices?.getUserMedia){
-      feedback('camera-status','Thiết bị hoặc khung nhúng không hỗ trợ camera. Em hãy bấm chọn trực tiếp Đây là chai hoặc Đây là lon nhé.',false);
+      feedback('camera-status','Camera chưa dùng được ở đây. Em có thể dùng các nút dưới vật chứng.',false);
       return;
     }
+    const request=++cameraRequest;
+    cameraStarting=true;
+    $('camera-toggle-btn').disabled=true;
+    $('camera-stop-btn').hidden=false;
+    $('camera-off-tip').hidden=true;
+    feedback('camera-status','Đang chuẩn bị camera…');
     try{
-      mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
-      const video=$('camera-video');video.srcObject=mediaStream;await video.play();
-      handLandmarker=await loadHandLandmarker();
-      cameraActive=true;
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+      if(request!==cameraRequest){stream.getTracks().forEach(track=>track.stop());return;}
+      mediaStream=stream;
+      const video=$('camera-video');video.srcObject=stream;await video.play();
+      if(request!==cameraRequest)return;
+      const detector=await loadHandLandmarker();
+      if(request!==cameraRequest){detector.close?.();return;}
+      handLandmarker=detector;cameraStarting=false;cameraActive=true;
+      $('camera-preview').hidden=false;
+      $('camera-sign-guide').hidden=solved;
+      $('lift-can').hidden=!solved||canOpened;
       $('camera-toggle-btn').setAttribute('aria-expanded','true');$('camera-toggle-btn').hidden=true;
-      $('camera-stop-btn').hidden=false;
-      feedback('camera-status','Đưa ngón trỏ vào ô Đây là chai hoặc Đây là lon và giữ khoảng 1 giây để chọn.');
+      feedback('camera-status',cameraHint());
       rafId=requestAnimationFrame(processHandFrame);
     }catch(_){
+      if(request!==cameraRequest)return;
       stopCamera();panel.hidden=false;
-      feedback('camera-status','Chưa bật được camera trên thiết bị này. Em hãy bấm chọn trực tiếp Đây là chai hoặc Đây là lon nhé.',false);
+      feedback('camera-status','Chưa bật được camera. Em có thể dùng các nút dưới vật chứng.',false);
     }
   }
   $('camera-toggle-btn')?.addEventListener('click',startCamera);
@@ -150,7 +229,7 @@ if(page==='challenge'){
 
   document.querySelectorAll('[data-predict]').forEach(b=>b.onclick=()=>{
     guess=b.dataset.predict;selected('predictions',b);
-    feedback('ai-feedback',`Em dự đoán: ${guess}. AI mô phỏng gợi ý: “Chai”.`);
+    feedback('ai-feedback',`Em dự đoán: ${guess}. Cùng xem vật chứng để kiểm tra nhé.`);
     $('more-clue').hidden=false;bringIntoView($('more-clue'));
   });
   function clueSelected(clue){
@@ -166,25 +245,59 @@ if(page==='challenge'){
     if(!guess)return;$('blur-stage').hidden=true;$('investigate-stage').hidden=false;$('case-instruction').textContent='Tìm chi tiết giúp em phân biệt chai và lon.';
     // Module cung cấp sẵn cả WebGL và ảnh tương tác, không cần tải mạng.
     viewer=window.createEvidenceModel($('model-host'),clueSelected);
-    bringIntoView($('investigate-stage'));
+    $('investigate-stage').scrollIntoView({block:'start'});
   };
-  document.querySelectorAll('[data-verdict]').forEach(b=>b.onclick=()=>{
-    if(!clueFound||solved)return;selected('verdict',b);
-    if(b.dataset.verdict!=='Lon'){
-      feedback('verdict-feedback','Em xem lại chi tiết trên nắp nhé. Nó có giống cách mở một chiếc chai không?',false);return;
+  function openCan(){
+    if(!solved||canOpened)return;
+    canOpened=true;liftMode=false;grip=null;twoHand=null;
+    viewer.openTab();
+    $('open-can').disabled=true;
+    $('lift-can').hidden=true;
+    $('lift-can').setAttribute('aria-pressed','false');
+    if(cameraActive)feedback('camera-status',cameraHint());
+    feedback('can-opening','Tách! Khoen bật lên, một ít nước bắn ra và em thấy lỗ uống trên nắp.');
+  }
+  $('open-can').addEventListener('click',openCan);
+  $('lift-can').addEventListener('click',()=>{
+    liftMode=!liftMode;grip=null;twoHand=null;
+    $('lift-can').setAttribute('aria-pressed',String(liftMode));
+    feedback('camera-status',liftMode ? 'Chụm ngón cái và ngón trỏ ở mỗi tay. Giữ một tay yên như cầm lon, nhấc tay kia để kéo khoen. Dùng một tay thì chụm ngón rồi nhấc lên.' : cameraHint());
+  });
+  function submitVerdict(choice,bySign=false){
+    if(!viewer||solved||(!bySign&&!clueFound))return;
+    if(choice==='Chai'){
+      const message='Em chọn Chai. Nhìn kỹ phần nắp rồi thử lại nhé.';
+      feedback(bySign ? 'camera-status' : 'verdict-feedback',message,false);
+      return;
     }
-    stopCamera();
-    solved=true;$('case-solved').hidden=false;$('challenge-next').hidden=false;$('investigate-stage').hidden=true;$('initial-guess').textContent=`Lúc đầu em đoán: ${guess}.`;$('case-instruction').textContent='Em đã tự tìm manh mối và kiểm tra gợi ý của AI!';viewer?.destroy();viewer=null;bringIntoView($('case-solved'));
+    solved=true;
+    $('camera-sign-guide').hidden=true;
+    if(bySign)feedback('camera-status','Đúng rồi! Khoen kéo là dấu hiệu của chiếc lon.');
+    $('verdict').hidden=true;
+    $('clue-feedback').hidden=true;
+    $('case-solved').hidden=false;
+    $('challenge-next').hidden=false;
+    $('can-actions').hidden=false;
+    $('lift-can').hidden=!cameraActive;
+    $('initial-guess').textContent=`Lúc đầu em đoán: ${guess}. ${guess==='Lon'?'Em giữ câu trả lời sau khi thấy khoen kéo.':'Em đổi kết luận sau khi thấy khoen kéo.'}`;
+    $('case-instruction').textContent='Em đã nhận ra vật chứng. Bấm Bật nắp lon để xem chuyện gì xảy ra.';
+    $('open-can').focus({preventScroll:true});
+    if(!bySign)$('investigate-stage').scrollIntoView({block:'start'});
+  }
+  document.querySelectorAll('[data-verdict]').forEach(button=>button.onclick=()=>{
+    selected('verdict',button);
+    submitVerdict(button.dataset.verdict);
   });
   $('challenge-reset').onclick=()=>{
     stopCamera();
     viewer?.destroy();viewer=null;guess=null;clueFound=false;solved=false;
+    canOpened=false;$('can-actions').hidden=true;$('can-opening').hidden=true;$('open-can').disabled=false;
     $('model-host').replaceChildren();delete $('model-host').dataset.view;
     $('blur-stage').hidden=false;$('investigate-stage').hidden=true;$('case-solved').hidden=true;$('challenge-next').hidden=true;$('ai-feedback').hidden=true;$('more-clue').hidden=true;$('clue-feedback').hidden=true;$('verdict').hidden=true;$('verdict-feedback').hidden=true;$('case-instruction').textContent='Nhìn ảnh mờ. Em đoán đây là chai hay lon?';
     document.querySelectorAll('[data-predict],[data-verdict]').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelector('[data-predict]').focus({preventScroll:true});bringIntoView($('blur-stage'));
   };
   window.addEventListener('pagehide',()=>{stopCamera();viewer?.destroy();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraActive)stopCamera();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(cameraActive||cameraStarting))stopCamera();});
 }
 
 if(page==='practice'){

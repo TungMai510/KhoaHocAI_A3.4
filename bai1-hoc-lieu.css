@@ -78,15 +78,6 @@ button.quiet-action { background: none; border: 0; padding: 0; text-decoration: 
   .lesson-progress img { width: 40px; height: 40px; }
 }
 
-.verdict-arena { position: relative; }
-.hand-cursor {
-  position: absolute; top: 50%; left: 50%; width: 56px; height: 56px;
-  transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
-  display: grid; place-items: center;
-}
-.cursor-ring-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-.cursor-finger { font-size: 1.5rem; }
-.choice.gesture-hover { outline: 3px dashed #d96b1b; outline-offset: 2px; background: #fff4c2; }
 .camera-actions { display: flex; justify-content: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
 .camera-panel { margin-top: 12px; text-align: center; }
 .camera-video-wrap {
@@ -141,3 +132,32 @@ main:has(> .game-video-intro:not([hidden])) {
   color: white;
   font-weight: 750;
 }
+
+.evidence-workspace { display: grid; gap: 1rem; align-items: start; }
+.evidence-object { min-width: 0; }
+.evidence-camera {
+  border: 1px solid #b7c4a0;
+  border-radius: 1rem;
+  padding: .85rem;
+  background: #f7faed;
+  font-size: .94rem;
+}
+.evidence-camera h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.evidence-camera p { margin: .3rem 0; }
+.evidence-camera .camera-actions { justify-content: flex-start; margin-top: .35rem; }
+.evidence-camera .camera-panel { margin-top: .6rem; text-align: left; }
+.evidence-camera .camera-video-wrap { width: 100%; max-width: 12rem; }
+.evidence-camera #camera-status { margin-top: .45rem; padding: .45rem .6rem; font-size: .88rem; }
+.evidence-camera #lift-can { margin-top: .55rem; }
+#investigate-stage { scroll-margin-top: .75rem; }
+@media (min-width: 820px) {
+  .evidence-workspace { grid-template-columns: minmax(0, 1fr) minmax(12rem, 15rem); }
+  .evidence-object { grid-column: 1; grid-row: 1; }
+  .evidence-camera { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 819px) {
+  .evidence-camera .camera-video-wrap { width: min(100%, 9rem); margin-left: 0; }
+}
+
+.evidence-camera progress { display: block; width: 100%; accent-color: #267759; }
+.evidence-camera #camera-choice { margin-block: .55rem; }

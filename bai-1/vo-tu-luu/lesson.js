@@ -19,6 +19,16 @@
   let warning = '';
   const translation = () => state.q2.translate;
   const ocean = () => state.q2.ocean;
+  const oceanEvidence = () => window.SocOcean.evidence(ocean().run);
+  const legacyLabels = { both: 'Cả Fish và Not Fish', fish: 'Fish (cá)', other: 'Not Fish (không phải cá)' };
+  const legacyResults = {
+    fish: 'Em thấy cá trong nhóm máy xếp là cá',
+    mistake: 'Em thấy vật không phải cá trong nhóm máy xếp là cá',
+    empty: 'Em thấy máy không giữ lại vật nào',
+    unsure: 'Em đã xem nhưng chưa chắc máy xếp đúng',
+  };
+  const legacyOcean = () => !ocean().run && !!legacyLabels[ocean()['labels-used']] &&
+    !!legacyResults[ocean()['ocean-result']];
 
   function decode(raw) {
     const value = JSON.parse(raw);
@@ -57,7 +67,7 @@
   const writtenExamples = () => state.q1.examplesMode === 'write' && !!state.q1.study.trim() && !!state.q1.life.trim();
   const hasObservation = value => !!value && value !== 'pending';
   const diaryReady = () => hasObservation(translation().translation) && !!translation().comparison &&
-    hasObservation(ocean()['labels-used']) && hasObservation(ocean()['ocean-result']);
+    Boolean(oceanEvidence() || legacyOcean());
   const status = (text, error = false) => {
     const box = element('lesson-status');
     box.textContent = text;
@@ -74,11 +84,13 @@
         ketQuaQuanSat: translation().translation ? label('translation', translation().translation) : '',
         doiChieu: translation().comparison ? label('comparison', translation().comparison) : '',
       },
-      aiForOceans: {
-        nhanDaDung: ocean()['labels-used'] ? label('labels-used', ocean()['labels-used']) : '',
-        ketQuaQuanSat: ocean()['ocean-result'] ? label('ocean-result', ocean()['ocean-result']) : '',
-      },
-      nguon: 'Học sinh tự báo cáo',
+      ...(ocean().run ? { socDonBien: oceanEvidence() } : {
+        aiForOceans: {
+          nhanDaDung: legacyLabels[ocean()['labels-used']] || '',
+          ketQuaQuanSat: legacyResults[ocean()['ocean-result']] || '',
+        },
+      }),
+      nguon: ocean().run ? 'Bản dịch do học sinh ghi, lượt Sóc dọn biển do vở lưu' : 'Học sinh tự báo cáo',
     };
     if (!storage.save(snapshot, writtenExamples(), snapshot.finished && diaryReady())) {
       warning = 'Chưa gửi được kết quả. Giữ trang này mở rồi thử lại khi có kết nối.';
@@ -108,15 +120,15 @@
   const bound = [
     ['study', () => state.q1], ['life', () => state.q1],
     ['sentence', translation], ['translation', translation], ['comparison', translation],
-    ['labels-used', ocean], ['ocean-result', ocean],
   ];
 
   function render() {
     panels.forEach((panel, index) => { panel.hidden = index + 1 !== state.step; });
     element('lesson-step').textContent = 'Bước ' + state.step + ' trong 6';
     element('lesson-progress').value = state.step;
-    element('lesson-back').hidden = state.finished || state.step === 1;
-    element('lesson-next').hidden = state.finished || state.step === 6 || (state.step === 2 && state.reading < 3);
+    element('lesson-back').hidden = state.finished || state.step === 1 || state.step === 5;
+    element('lesson-next').hidden = state.finished || state.step === 6 || (state.step === 2 && state.reading < 3) ||
+      (state.step === 5 && !oceanEvidence() && !legacyOcean());
     element('finish').hidden = state.finished;
     element('onward').hidden = !state.finished;
     readingCards.forEach((card, index) => { card.hidden = index !== Math.min(state.reading, 2); });
@@ -125,7 +137,6 @@
     element('example-fields').hidden = state.q1.examplesMode !== 'write';
     element('oral-note').hidden = state.q1.examplesMode !== 'tell';
     element('translate-observation').hidden = !translation().opened;
-    element('ocean-observation').hidden = !ocean().opened;
 
     const translateLink = element('translate-tool');
     const canOpen = !!translation().sentence && !!translation().prediction;
@@ -139,9 +150,11 @@
       '\nEm đoán: ' + choice(translation().prediction) +
       '\nBản dịch em thấy: ' + label('translation', translation().translation) +
       '\nĐối chiếu: ' + label('comparison', translation().comparison);
-    element('review-ocean').textContent =
-      'Nhãn em đã dùng: ' + label('labels-used', ocean()['labels-used']) +
-      '\nKết quả em thấy: ' + label('ocean-result', ocean()['ocean-result']);
+    const evidence = oceanEvidence();
+    element('review-ocean-title').textContent = legacyOcean() ? 'AI for Oceans · Nhật ký đã lưu' : 'Sóc dọn biển';
+    element('review-ocean').textContent = evidence ? evidence.thaoTac + '\n' + evidence.quanSat
+      : legacyOcean() ? legacyLabels[ocean()['labels-used']] + '\n' + legacyResults[ocean()['ocean-result']]
+      : 'Em chưa hoàn thành lượt thử.';
     for (const link of element('h6').querySelectorAll('a[href^="#"]')) link.hidden = state.finished;
     if (protectedData) status('Bài đã lưu dùng phiên bản khác. Nhờ thầy cô mở lại học liệu.', true);
     else if (storage.readOnly) status('Chế độ xem trước. Kết quả ở chế độ này không được ghi.');
@@ -231,11 +244,15 @@
     submit();
     render();
   });
-  element('ocean-tool').addEventListener('click', () => {
-    ocean().opened = true;
-    draft();
-    submit();
-    render();
+  const oceanActivity = window.SocOcean.mount(element('soc-ocean'), {
+    initial: ocean().run,
+    disabled: state.finished,
+    onChange(run) {
+      state.q2.ocean = { run };
+      draft();
+      submit();
+      render();
+    },
   });
 
   function go(step) {
@@ -257,8 +274,8 @@
       status('Em mở Google Dịch rồi chọn bản dịch em thấy và kết quả đối chiếu.', true);
       return;
     }
-    if (state.step === 5 && (!ocean().opened || !ocean()['labels-used'] || !ocean()['ocean-result'])) {
-      status('Em mở AI for Oceans rồi chọn thao tác và điều em quan sát.', true);
+    if (state.step === 5 && !oceanEvidence() && !legacyOcean()) {
+      status('Em gắn nhãn, dạy máy và kiểm tra cả hai ảnh mới trước nhé.', true);
       return;
     }
     go(state.step + 1);
@@ -283,6 +300,7 @@
       snapshot.q1.life = '';
     }
     if (!submit(snapshot)) return;
+    oceanActivity.lock();
     render();
     element('onward').focus();
   });
@@ -295,3 +313,4 @@
   });
   move(state.step, false);
 })();
+
