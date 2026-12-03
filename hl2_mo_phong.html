@@ -8,8 +8,8 @@
 <title>Bí ẩn sau ảnh mờ · Thám tử AI quanh em</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
-<script src="evidence-model.js?v=two-hand-roll-v1" defer></script><script src="app.js?v=two-hand-roll-v1" defer></script><link rel="stylesheet" href="azota-embed.css">
-<script src="bai1-moodle.js?v=moodle-labels"></script><script src="azota-embed.js?v=tung-buoc"></script><link rel="stylesheet" href="bai1-hoc-lieu.css?v=chon-bang-ky-hieu">
+<script src="evidence-model.js?v=hand-pointer-v1" defer></script><script src="app.js?v=hand-pointer-v1" defer></script><link rel="stylesheet" href="azota-embed.css">
+<script src="bai1-moodle.js?v=moodle-labels"></script><script src="azota-embed.js?v=tung-buoc"></script><link rel="stylesheet" href="bai1-hoc-lieu.css?v=hand-pointer-v1">
 <link rel="stylesheet" href="bai1-navigation.css">
 <script src="bai1-navigation.js" defer></script>
 </head>
@@ -48,14 +48,9 @@
 <video id="camera-video" playsinline muted></video>
 <canvas id="camera-canvas" width="280" height="210" aria-hidden="true"></canvas>
 </div>
-<p id="camera-sign-guide" hidden><strong>Sau khi em chọn “Chi tiết trên nắp”:</strong><br>Giơ 1 ngón trỏ để dự đoán <strong>Chai</strong>; giơ 2 ngón hình chữ V để dự đoán <strong>Lon</strong>. Giữ yên 1 giây để xác nhận. Camera không tự đoán thay em.</p>
-<div id="camera-choice" hidden>
-<span id="camera-choice-label"></span>
-<progress id="camera-choice-progress" max="1" value="0" aria-label="Tiến độ xác nhận đáp án"></progress>
-</div>
+<p id="camera-sign-guide" hidden></p>
 <p class="feedback" id="camera-status" role="status" hidden></p>
 </div>
-<button type="button" class="quiet-action" id="lift-can" aria-pressed="false" hidden>Mở khoen bằng tay</button>
 </aside>
 <div class="evidence-object">
 <div id="model-host"></div>
@@ -69,10 +64,13 @@
 <div class="feedback" id="clue-feedback" role="status" hidden></div>
 <div id="verdict" class="verdict" hidden>
 <h2>Em chốt lại: đây là gì?</h2>
-<div class="verdict-choices">
+<p id="answer-mode" hidden>Rê chấm vàng tới ô em chọn và giữ yên.</p>
+<div class="verdict-choices" id="answer-pad">
+<span id="answer-cursor" aria-hidden="true" hidden></span>
 <button class="choice" data-verdict="Chai" aria-pressed="false">Đây là chai</button><button class="choice" data-verdict="Lon" aria-pressed="false">Đây là lon</button>
 </div>
 </div>
+<progress id="answer-dwell" max="1" value="0" aria-label="Tiến độ chọn đáp án" hidden></progress>
 <div class="feedback" id="verdict-feedback" role="status" hidden></div>
 </div>
 

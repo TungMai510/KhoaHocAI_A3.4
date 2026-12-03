@@ -29,7 +29,9 @@
     .evidence-viewer .opened-can-2d::after{content:'';position:absolute;left:36%;top:49%;width:20%;height:27%;border:7px solid #e6efeb;border-radius:45%;box-shadow:1px 3px 4px #526b60;transform:rotate(-18deg)}
     .evidence-viewer .model-rotate{font-size:1rem;padding:5px 14px;min-width:44px}
     .evidence-viewer .can-splash{position:absolute;z-index:3;top:24%;left:50%;pointer-events:none}
-    .evidence-viewer .can-splash i{position:absolute;width:10px;height:14px;border-radius:65% 65% 55% 55%;background:#55cdeb;box-shadow:inset 2px 2px #d2faff;animation:can-spray .9s ease-out both}
+    .evidence-viewer .can-splash i{position:absolute;width:10px;height:14px;border-radius:65% 65% 55% 55%;background:#55cdeb;box-shadow:inset 2px 2px #d2faff;animation:can-spray 1s ease-out both;animation-delay:var(--delay)}
+    .evidence-viewer .can-splash .bubble{width:12px;height:12px;border-radius:50%;border:2px solid #e9fbff;background:#b8ecf8bd;box-shadow:none;animation:can-bubble 1.1s ease-out both;animation-delay:var(--delay)}
+    @keyframes can-bubble{0%{transform:scale(.3);opacity:0}28%{opacity:.9}100%{transform:translate(var(--spray-x),var(--spray-y)) scale(1.25);opacity:0}}
     @keyframes can-spray{0%{transform:scale(.45);opacity:0}20%{opacity:1}55%{transform:translate(var(--spray-x),var(--spray-y));opacity:1}100%{transform:translate(var(--drift-x),48px) scale(.7);opacity:0}}
     @media(prefers-reduced-motion:reduce){.evidence-viewer .can-splash{display:none}}
     .evidence-viewer .model-lid-btn{font-size:.9rem;font-weight:700;background:#fff5c4;border-color:#cfa83c}
@@ -256,20 +258,36 @@
       if(opened || destroyed)return;
       opened=true;
       host.dataset.opened='true';
+      cancelAnimationFrame(spinning);
+      if(gl&&mode==='3d')turn('lid');
       const splash=document.createElement('div');
       splash.className='can-splash';
       splash.setAttribute('aria-hidden','true');
-      for(const [x,y] of [[-83,-51],[-52,-75],[-20,-92],[16,-86],[47,-70],[77,-50]]){
-        const drop=document.createElement('i');
-        drop.style.setProperty('--spray-x',x+'px');
-        drop.style.setProperty('--spray-y',y+'px');
-        drop.style.setProperty('--drift-x',x*1.22+'px');
-        splash.append(drop);
+      const spray=[[-94,-53],[-77,-77],[-56,-94],[-37,-70],[-22,-112],
+        [8,-88],[26,-104],[43,-72],[61,-91],[86,-57]];
+      const bubbles=[[-43,-55],[-29,-81],[-12,-67],[9,-98],[22,-59],[39,-80],[53,-54]];
+      for(const [type,particles] of [['drop',spray],['bubble',bubbles]]){
+        particles.forEach(([x,y],index)=>{
+          const particle=document.createElement('i');
+          particle.className=type;
+          particle.style.setProperty('--spray-x',x+'px');
+          particle.style.setProperty('--spray-y',y+'px');
+          particle.style.setProperty('--drift-x',x*1.22+'px');
+          particle.style.setProperty('--delay',(index%4)*45+'ms');
+          splash.append(particle);
+        });
+      }
+      if(gl&&mode==='3d'){
+        const [x,y]=rotate([0,1.12,-.28]);
+        const scale=1.62/zoom;
+        const aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);
+        splash.style.left=(50*(1+x/(scale*aspect)))+'%';
+        splash.style.top=(50*(1-y/scale))+'%';
       }
       host.querySelector('.model-stage').append(splash);
-      setTimeout(()=>splash.remove(),1000);
-      if(!gl || mode!=='3d'){openedArt.hidden=false;return;}
-      turn('lid');
+      setTimeout(()=>splash.remove(),1350);
+      if(mode==='2d')openedArt.hidden=false;
+      if(!gl)return;
       const start=performance.now();
       const colors=[.07,.12,.10];
       const move=now=>{
@@ -294,7 +312,7 @@
     function turn(dir){
       if(dir==='spin'){spin();return;}
       if(dir==='reset'){yaw=-.42;pitch=.28;roll=0;zoom=1;}
-      if(dir==='lid'){yaw=-.22;pitch=.88;zoom=1.35;}
+      if(dir==='lid'){yaw=-.22;pitch=.88;roll=0;zoom=1.35;}
       if(dir==='left')yaw-=.35;
       if(dir==='right')yaw+=.35;
       if(dir==='up')pitch=clamp(pitch+.23,-.45,1.15);

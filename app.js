@@ -39,25 +39,15 @@ if(page==='explore'){
 }
 
 if(page==='challenge'){
-  let guess=null,clueFound=false,solved=false,viewer=null,liftMode=false,canOpened=false;
+  let guess=null,clueFound=false,solved=false,viewer=null,canOpened=false;
   let cameraActive=false,mediaStream=null,handLandmarker=null,rafId=0;
   let cameraRequest=0,cameraStarting=false,grip=null,twoHand=null,lastFrameAt=0;
-  let signChoice=null,signStart=0,confirmedSign=null;
-  const SIGN_MS=1000,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-
-  function showSign(choice,progress=0){
-    $('camera-choice').hidden=!choice;
-    const label=choice ? 'Đang chọn: '+choice : '';
-    if($('camera-choice-label').textContent!==label)$('camera-choice-label').textContent=label;
-    $('camera-choice-progress').value=progress;
-  }
-  function clearSign(){
-    signChoice=null;
-    confirmedSign=null;
-    showSign(null);
-  }
+  let pointerMode=false, signSince=null, signLatched=false;
+  let pointerPosition=null, dwellButton=null, dwellSince=0, lastChosen=null;
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  function answerSign(hand){
+
+  function fingerPose(hand){
     const wrist=hand[0];
     const palm=pointDistance(wrist,hand[9]);
     if(palm<.025)return null;
@@ -67,27 +57,66 @@ if(page==='challenge'){
         pointDistance(tip,wrist)>=pointDistance(joint,wrist)+.20*palm;
     }
     if(!extended(5)||extended(13)||extended(17))return null;
-    if(!extended(9))return 'Chai';
-    return pointDistance(hand[8],hand[12])>=.24*palm ? 'Lon' : null;
+    if(!extended(9))return 'point';
+    return pointDistance(hand[8],hand[12])>=.24*palm ? 'switch' : null;
   }
-  function followSign(choice,now){
-    if(!choice){clearSign();return;}
-    if(confirmedSign===choice)return;
-    if(signChoice!==choice){signChoice=choice;signStart=now;}
-    const progress=clamp((now-signStart)/SIGN_MS,0,1);
-    showSign(choice,progress);
-    if(progress===1){
-      confirmedSign=choice;
-      showSign(null);
-      submitVerdict(choice,true);
+
+  function clearPointer(){
+    pointerPosition=null;
+    dwellButton=null;
+    $('answer-cursor').hidden=true;
+    $('answer-dwell').hidden=true;
+    document.querySelector('[data-verdict].hand-hover')?.classList.remove('hand-hover');
+  }
+
+  function followPointer(tip,now){
+    const area=$('answer-pad');
+    const bounds=area.getBoundingClientRect();
+    const x=clamp((1-tip.x-.15)/.7,0,1);
+    const y=clamp((tip.y-.15)/.7,0,1);
+    pointerPosition=pointerPosition
+      ? {x:pointerPosition.x+(x-pointerPosition.x)*.5,y:pointerPosition.y+(y-pointerPosition.y)*.5}
+      : {x,y};
+    const cursor=$('answer-cursor');
+    cursor.hidden=false;
+    cursor.style.left=(pointerPosition.x*100)+'%';
+    cursor.style.top=(pointerPosition.y*100)+'%';
+    const target=document.elementFromPoint(bounds.left+pointerPosition.x*bounds.width,
+      bounds.top+pointerPosition.y*bounds.height)?.closest('[data-verdict]');
+    if(target!==dwellButton){
+      dwellButton?.classList.remove('hand-hover');
+      dwellButton=target;
+      dwellSince=now;
+      if(target!==lastChosen)lastChosen=null;
+      target?.classList.add('hand-hover');
     }
+    const waiting=target&&target!==lastChosen;
+    $('answer-dwell').hidden=!waiting;
+    if(!waiting)return;
+    const progress=clamp((now-dwellSince)/950,0,1);
+    $('answer-dwell').value=progress;
+    if(progress===1){
+      lastChosen=target;
+      $('answer-dwell').hidden=true;
+      target.click();
+    }
+  }
+
+  function updateCameraMode(){
+    $('camera-sign-guide').hidden=!cameraActive||!clueFound||solved;
+    $('camera-sign-guide').textContent=pointerMode
+      ? 'Giơ ngón trỏ để rê chấm vàng. Giữ chấm trên đáp án 1 giây. Giơ ✌ lần nữa để quay lại xoay.'
+      : 'Giơ ✌ một lúc để bật con trỏ chọn đáp án.';
+    $('answer-mode').hidden=!cameraActive||!pointerMode;
+    if(cameraActive)feedback('camera-status',cameraHint());
   }
   function stopCamera(msg=''){
     cameraRequest++;
     cameraStarting=false;cameraActive=false;grip=null;twoHand=null;lastFrameAt=0;
-    liftMode=false;$('lift-can').hidden=true;$('lift-can').setAttribute('aria-pressed','false');
+    pointerMode=false;signSince=null;signLatched=false;lastChosen=null;
     if(rafId){cancelAnimationFrame(rafId);rafId=0;}
-    clearSign();
+    clearPointer();
+    updateCameraMode();
     $('camera-preview').hidden=true;
     $('camera-sign-guide').hidden=true;
     $('camera-off-tip').hidden=false;
@@ -116,11 +145,18 @@ if(page==='challenge'){
       amount:Math.hypot(thumb.x-tip.x,thumb.y-tip.y)/Math.max(palm,.025)};
   }
   function cameraHint(){
-    if(!clueFound){
-      return (viewer?.mode==='3d' ? 'Khám phá vật chứng: chụm ngón cái với ngón trỏ một tay rồi kéo để ngắm; chụm ngón cái–trỏ ở cả hai tay, đặt hai tay hai bên lon rồi xoay vòng tròn để lật lon. Tách/khép hai tay để đổi kích thước. ' : '') +
-        'Khi nhìn thấy chi tiết hữu ích, chọn “Chi tiết trên nắp” bên dưới vật chứng. Camera chưa chọn đáp án.';
-    }
-    return 'Em đã chọn chi tiết trên nắp. Giơ 1 ngón trỏ để dự đoán Chai, hoặc 2 ngón chữ V để dự đoán Lon; giữ yên 1 giây để xác nhận.';
+    if(pointerMode)return 'Đang dùng con trỏ để chọn đáp án.';
+    if(clueFound&&!canOpened)return 'Muốn bật khoen? Chụm ngón cái và ngón trỏ ở cả hai tay. Giữ một tay yên, nhấc tay kia thẳng lên.';
+    if(viewer?.mode==='3d')return 'Chụm ngón cái và ngón trỏ rồi kéo để xoay. Chụm cả hai tay rồi xoay vòng để lật vật chứng.';
+    return 'Em có thể chạm vào các chi tiết dưới hình để khám phá.';
+  }
+
+  function isLiftingTab(left,right,start){
+    if(!start||!clueFound||canOpened)return false;
+    const lifts=(hand,origin)=>origin.y-hand.y>.13&&Math.abs(hand.x-origin.x)<.05;
+    const steady=(hand,origin)=>pointDistance(hand,origin)<.04;
+    return (steady(left,start[0])&&lifts(right,start[1]))||
+      (steady(right,start[1])&&lifts(left,start[0]));
   }
   function processHandFrame(){
     if(!cameraActive||!handLandmarker)return;
@@ -141,52 +177,58 @@ if(page==='challenge'){
         }
       }
       const first=pinchInfo(lm?.[0]),second=pinchInfo(lm?.[1]);
-      const limit=twoHand ? .42 : .30;
-      if(viewer&&first?.amount<limit&&second?.amount<limit){
-        const dx=second.x-first.x,dy=second.y-first.y;
-        const gap=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
-        if(liftMode){
-          const pair=[first,second].sort((a,b)=>a.x-b.x);
-          if(!twoHand)twoHand={pair};
-          const [left,right]=pair;
-          const [leftStart,rightStart]=twoHand.pair;
-          const leftLift=leftStart.y-left.y,rightLift=rightStart.y-right.y;
-          const leftSteady=Math.hypot(left.x-leftStart.x,leftLift)<.055;
-          const rightSteady=Math.hypot(right.x-rightStart.x,rightLift)<.055;
-          if((leftSteady&&rightLift>.085)||(rightSteady&&leftLift>.085))openCan();
-        }else{
-          if(twoHand&&gap>.07){
-            viewer.zoomByHand(clamp(gap/twoHand.gap,.9,1.1));
-            const delta=angle-twoHand.angle;
-            // The angle of the line is unchanged when the tracker swaps hand order.
-            const turn=Math.atan2(Math.sin(2*delta),Math.cos(2*delta))/2;
-            if(Math.abs(turn)>.015)viewer.rollByHand(clamp(turn*2.2,-.28,.28));
-          }
-          twoHand=gap>.07 ? {gap,angle} : null;
+      const pose=lm?.length===1&&first?.amount>=.42 ? fingerPose(lm[0]) : null;
+      if(clueFound&&!solved&&pose==='switch'){
+        signSince ??= now;
+        if(!signLatched&&now-signSince>=450){
+          pointerMode=!pointerMode;
+          signLatched=true;
+          lastChosen=null;
+          updateCameraMode();
+          if(pointerMode)bringIntoView($('verdict'));
         }
-        grip=null;clearSign();
-        rafId=requestAnimationFrame(processHandFrame);
-        return;
-      }
-      twoHand=null;
-      const canGrip=first && (viewer?.mode==='3d' || liftMode) && first.amount < (grip ? .42 : .27);
-      if(canGrip){
-        const {x,y}=first;
-        if(liftMode){
-          if(grip&&grip.y-y>.085)openCan();
-        }else if(grip){
-          const dx=clamp((x-grip.x)*.45,-.04,.04),dy=clamp((y-grip.y)*.45,-.04,.04);
-          if(Math.abs(dx)+Math.abs(dy)>.0015){
-            viewer.rotateByHand(dx*11,dy*8);
-            grip.x+=dx;grip.y+=dy;
-          }
-        }
-        if(!grip)grip={x,y};
-        clearSign();
       }else{
-        const canChoose=viewer&&clueFound&&!solved&&!liftMode&&lm?.length===1&&first?.amount>=.42;
+        signSince=null;
+        if(pose!=='switch'&&lm?.length)signLatched=false;
+      }
+      if(pointerMode||pose==='switch'){
         grip=null;
-        followSign(canChoose ? answerSign(lm[0]) : null,now);
+        twoHand=null;
+        if(pointerMode&&pose==='point')followPointer(lm[0][8],now);
+        else clearPointer();
+      }else{
+        const limit=twoHand ? .42 : .30;
+        if(viewer&&first?.amount<limit&&second?.amount<limit){
+          const [left,right]=[first,second].sort((a,b)=>a.x-b.x);
+          const dx=right.x-left.x,dy=right.y-left.y;
+          const gap=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
+          const start=twoHand?.start??[left,right];
+          if(isLiftingTab(left,right,start)){
+            openCan();
+          }else if(gap>.07){
+            if(twoHand){
+              viewer.zoomByHand(clamp(gap/twoHand.gap,.9,1.1));
+              const delta=angle-twoHand.angle;
+              const turn=Math.atan2(Math.sin(2*delta),Math.cos(2*delta))/2;
+              if(Math.abs(turn)>.015)viewer.rollByHand(clamp(turn*2.2,-.28,.28));
+            }
+            twoHand={gap,angle,start};
+          }else twoHand=null;
+          grip=null;
+        }else{
+          twoHand=null;
+          if(viewer?.mode==='3d'&&first?.amount<(grip ? .42 : .27)){
+            if(grip){
+              const dx=clamp((first.x-grip.x)*.45,-.04,.04);
+              const dy=clamp((first.y-grip.y)*.45,-.04,.04);
+              if(Math.abs(dx)+Math.abs(dy)>.0015){
+                viewer.rotateByHand(dx*11,dy*8);
+                grip.x+=dx;
+                grip.y+=dy;
+              }
+            }else grip={x:first.x,y:first.y};
+          }else grip=null;
+        }
       }
     }
     if(cameraActive)rafId=requestAnimationFrame(processHandFrame);
@@ -215,10 +257,9 @@ if(page==='challenge'){
       if(request!==cameraRequest){detector.close?.();return;}
       handLandmarker=detector;cameraStarting=false;cameraActive=true;
       $('camera-preview').hidden=false;
-      $('camera-sign-guide').hidden=!clueFound||solved;
-      $('lift-can').hidden=!solved||canOpened;
+
       $('camera-toggle-btn').setAttribute('aria-expanded','true');$('camera-toggle-btn').hidden=true;
-      feedback('camera-status',cameraHint());
+      updateCameraMode();
       rafId=requestAnimationFrame(processHandFrame);
     }catch(_){
       if(request!==cameraRequest)return;
@@ -238,12 +279,13 @@ if(page==='challenge'){
     if(solved)return;
     if(clue==='tab'){
       clueFound=true;feedback('clue-feedback','Em đã thấy khoen kéo trên nắp. Hãy dựa vào chi tiết này để tự chọn Chai hay Lon.');$('verdict').hidden=false;
-      $('camera-sign-guide').hidden=!cameraActive;
-      if(cameraActive)feedback('camera-status',cameraHint());
+      $('can-actions').hidden=false;
+      updateCameraMode();
     }else{
       feedback('clue-feedback',clue==='body'?'Màu xanh và dáng thân chưa đủ để phân biệt. Em thử nhìn phần trên của vật chứng nhé!':'Đáy tròn có thể gặp ở nhiều đồ vật. Em thử nhìn phần trên nhé!',false);
     }
-    bringIntoView(clueFound?$('verdict'):$('clue-feedback'));
+    if(clue==='tab')bringIntoView($('can-actions'));
+    else bringIntoView($('clue-feedback'));
   }
   $('more-clue').onclick=()=>{
     if(!guess)return;$('blur-stage').hidden=true;$('investigate-stage').hidden=false;$('case-instruction').textContent='Ảnh mờ dễ làm ta đoán nhầm. Hãy tìm manh mối trước khi kết luận.';
@@ -252,41 +294,35 @@ if(page==='challenge'){
     $('investigate-stage').scrollIntoView({block:'start'});
   };
   function openCan(){
-    if(!solved||canOpened)return;
-    canOpened=true;liftMode=false;grip=null;twoHand=null;
+    if(!viewer||!clueFound||canOpened)return;
+    canOpened=true;
+    grip=null;
+    twoHand=null;
     viewer.openTab();
     $('open-can').disabled=true;
-    $('lift-can').hidden=true;
-    $('lift-can').setAttribute('aria-pressed','false');
-    if(cameraActive)feedback('camera-status',cameraHint());
-    feedback('can-opening','Tách! Khoen bật lên, một ít nước bắn ra và em thấy lỗ uống trên nắp.');
+    updateCameraMode();
+    feedback('can-opening','Tách! Khoen bật lên, nước bắn ra và sủi bọt.');
   }
   $('open-can').addEventListener('click',openCan);
-  $('lift-can').addEventListener('click',()=>{
-    liftMode=!liftMode;grip=null;twoHand=null;
-    $('lift-can').setAttribute('aria-pressed',String(liftMode));
-    feedback('camera-status',liftMode ? 'Chụm ngón cái và ngón trỏ ở mỗi tay. Giữ một tay yên như cầm lon, nhấc tay kia để kéo khoen. Dùng một tay thì chụm ngón rồi nhấc lên.' : cameraHint());
-  });
-  function submitVerdict(choice,bySign=false){
-    if(!viewer||solved||(!bySign&&!clueFound))return;
+  function submitVerdict(choice){
+    if(!viewer||solved||!clueFound)return;
     if(choice==='Chai'){
       const message='Em chọn Chai. Nhìn kỹ phần nắp rồi thử lại nhé.';
-      feedback(bySign ? 'camera-status' : 'verdict-feedback',message,false);
+      feedback('verdict-feedback',message,false);
       return;
     }
     solved=true;
-    $('camera-sign-guide').hidden=true;
-    if(bySign)feedback('camera-status','Đúng rồi! Khoen kéo là dấu hiệu của chiếc lon.');
+    pointerMode=false;
+    clearPointer();
+    updateCameraMode();
+    $('verdict-feedback').hidden=true;
     $('verdict').hidden=true;
     $('clue-feedback').hidden=true;
     $('case-solved').hidden=false;
     $('challenge-next').hidden=false;
-    $('can-actions').hidden=false;
-    $('lift-can').hidden=!cameraActive;
     $('initial-guess').textContent=`Lúc đầu em đoán: ${guess}. ${guess==='Lon'?'Em giữ câu trả lời sau khi thấy khoen kéo.':'Em đổi kết luận sau khi thấy khoen kéo.'}`;
-    $('case-instruction').textContent='Em đã nhận ra vật chứng. Bấm Bật nắp lon để xem chuyện gì xảy ra.';
-    $('open-can').focus({preventScroll:true});
-    if(!bySign)$('investigate-stage').scrollIntoView({block:'start'});
+    $('case-instruction').textContent='Em đã nhận ra vật chứng nhờ khoen kéo.';
+    $('challenge-next').focus();
   }
   document.querySelectorAll('[data-verdict]').forEach(button=>button.onclick=()=>{
     selected('verdict',button);
