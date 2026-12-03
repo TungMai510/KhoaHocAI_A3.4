@@ -10,7 +10,8 @@
     .evidence-viewer .model-canvas{position:relative;z-index:1;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-5px;border-radius:28px}
     .evidence-viewer .model-canvas:active{cursor:grabbing}
     .evidence-viewer .model-canvas:focus-visible{outline:3px solid #a45b21}
-    .evidence-viewer .model-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px 0 5px}
+    .evidence-viewer .model-tools{display:grid;grid-template-columns:1.1fr 1.2fr .9fr;align-items:center;gap:7px;margin:10px 0 5px}
+    .evidence-viewer .tool-group{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
     .evidence-viewer button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1px solid #afc393;background:#fffdf2;border-radius:12px;padding:8px 13px}
     .evidence-viewer button:hover{background:#fff0b0}
     .evidence-viewer button:focus-visible{outline:3px solid #a45b21;outline-offset:3px}
@@ -32,6 +33,7 @@
     @keyframes can-spray{0%{transform:scale(.45);opacity:0}20%{opacity:1}55%{transform:translate(var(--spray-x),var(--spray-y));opacity:1}100%{transform:translate(var(--drift-x),48px) scale(.7);opacity:0}}
     @media(prefers-reduced-motion:reduce){.evidence-viewer .can-splash{display:none}}
     .evidence-viewer .model-lid-btn{font-size:.9rem;font-weight:700;background:#fff5c4;border-color:#cfa83c}
+    @media(max-width:650px){.evidence-viewer .model-tools{grid-template-columns:1fr}.evidence-viewer .tool-group{gap:5px}}
     @media(max-width:500px){.evidence-viewer .model-stage{height:280px;min-height:230px}.evidence-viewer .clue-options{gap:5px}.evidence-viewer .clue-options button{padding:7px;font-size:.78rem;flex-basis:85px}.evidence-viewer .model-instruction{font-size:.77rem}.evidence-viewer .model-tools{gap:5px}.evidence-viewer .model-rotate{padding:6px 11px}}
   `;
   document.head.append(style);
@@ -47,15 +49,21 @@
       </div>
     </div>
     <div class="model-tools" aria-label="Xoay và phóng to vật chứng">
-      <button class="model-rotate" data-rotate="spin">Xoay 360°</button>
-      <button class="model-rotate model-lid-btn" data-rotate="lid" aria-label="Xem phần nắp">Xem phần nắp</button>
-      <button class="model-rotate" data-rotate="left" aria-label="Xoay sang trái">↶</button>
-      <button class="model-rotate" data-rotate="right" aria-label="Xoay sang phải">↷</button>
-      <button class="model-rotate" data-rotate="up" aria-label="Nhìn từ trên xuống">↑</button>
-      <button class="model-rotate" data-rotate="down" aria-label="Nhìn từ phía dưới">↓</button>
-      <button class="model-rotate" data-rotate="zoom-in" aria-label="Phóng to">+</button>
-      <button class="model-rotate" data-rotate="zoom-out" aria-label="Thu nhỏ">−</button>
-      <button class="model-rotate" data-rotate="reset" aria-label="Đặt lại góc nhìn">↺</button>
+      <div class="tool-group" aria-label="Xem vật chứng">
+        <button class="model-rotate" data-rotate="spin">Xoay 360°</button>
+        <button class="model-rotate model-lid-btn" data-rotate="lid" aria-label="Xem phần nắp">Xem phần nắp</button>
+      </div>
+      <div class="tool-group" aria-label="Đổi góc nhìn">
+        <button class="model-rotate" data-rotate="left" aria-label="Xoay sang trái">↶</button>
+        <button class="model-rotate" data-rotate="right" aria-label="Xoay sang phải">↷</button>
+        <button class="model-rotate" data-rotate="up" aria-label="Nhìn từ trên xuống">↑</button>
+        <button class="model-rotate" data-rotate="down" aria-label="Nhìn từ phía dưới">↓</button>
+      </div>
+      <div class="tool-group" aria-label="Kích thước và đặt lại">
+        <button class="model-rotate" data-rotate="zoom-in" aria-label="Phóng to">+</button>
+        <button class="model-rotate" data-rotate="zoom-out" aria-label="Thu nhỏ">−</button>
+        <button class="model-rotate" data-rotate="reset" aria-label="Đặt lại góc nhìn">↺</button>
+      </div>
     </div>
     <p class="model-instruction">Kéo để xoay · Bấm Xem phần nắp hoặc chạm vào chi tiết.</p>
     <div class="clue-options" role="group" aria-label="Chọn chi tiết bằng bàn phím hoặc nút">

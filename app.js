@@ -116,9 +116,11 @@ if(page==='challenge'){
       amount:Math.hypot(thumb.x-tip.x,thumb.y-tip.y)/Math.max(palm,.025)};
   }
   function cameraHint(){
-    return (viewer?.mode==='3d' ? 'Chụm ngón cái và ngón trỏ một tay, rồi kéo để xoay. ' : '') +
-      'Chụm ngón cái và ngón trỏ ở mỗi tay. Tách hoặc khép hai tay để đổi kích thước.' +
-      (viewer?.mode==='3d' ? ' Xoay hai tay quanh nhau để xoay lon ngang.' : '');
+    if(!clueFound){
+      return (viewer?.mode==='3d' ? 'Khám phá vật chứng: chụm ngón cái với ngón trỏ một tay rồi kéo để xoay; chụm hai tay và tách/khép để đổi kích thước. ' : '') +
+        'Khi nhìn thấy chi tiết hữu ích, chọn “Chi tiết trên nắp” bên dưới vật chứng. Camera chưa chọn đáp án.';
+    }
+    return 'Em đã chọn chi tiết trên nắp. Giơ 1 ngón trỏ để dự đoán Chai, hoặc 2 ngón chữ V để dự đoán Lon; giữ yên 1 giây để xác nhận.';
   }
   function processHandFrame(){
     if(!cameraActive||!handLandmarker)return;
@@ -182,7 +184,7 @@ if(page==='challenge'){
         if(!grip)grip={x,y};
         clearSign();
       }else{
-        const canChoose=viewer&&!solved&&!liftMode&&lm?.length===1&&first?.amount>=.42;
+        const canChoose=viewer&&clueFound&&!solved&&!liftMode&&lm?.length===1&&first?.amount>=.42;
         grip=null;
         followSign(canChoose ? answerSign(lm[0]) : null,now);
       }
@@ -213,7 +215,7 @@ if(page==='challenge'){
       if(request!==cameraRequest){detector.close?.();return;}
       handLandmarker=detector;cameraStarting=false;cameraActive=true;
       $('camera-preview').hidden=false;
-      $('camera-sign-guide').hidden=solved;
+      $('camera-sign-guide').hidden=!clueFound||solved;
       $('lift-can').hidden=!solved||canOpened;
       $('camera-toggle-btn').setAttribute('aria-expanded','true');$('camera-toggle-btn').hidden=true;
       feedback('camera-status',cameraHint());
@@ -235,7 +237,9 @@ if(page==='challenge'){
   function clueSelected(clue){
     if(solved)return;
     if(clue==='tab'){
-      clueFound=true;feedback('clue-feedback','Em đã tìm được một chi tiết ở trên nắp. Dựa vào chi tiết đó, em chốt lại nhé!');$('verdict').hidden=false;
+      clueFound=true;feedback('clue-feedback','Em đã thấy khoen kéo trên nắp. Hãy dựa vào chi tiết này để tự chọn Chai hay Lon.');$('verdict').hidden=false;
+      $('camera-sign-guide').hidden=!cameraActive;
+      if(cameraActive)feedback('camera-status',cameraHint());
     }else{
       feedback('clue-feedback',clue==='body'?'Màu xanh và dáng thân chưa đủ để phân biệt. Em thử nhìn phần trên của vật chứng nhé!':'Đáy tròn có thể gặp ở nhiều đồ vật. Em thử nhìn phần trên nhé!',false);
     }
