@@ -81,7 +81,7 @@
     fallback.after(openedArt);
     const instruction = host.querySelector('.model-instruction'), toggle = host.querySelector('#model-fallback');
     const tools = host.querySelectorAll('[data-rotate]');
-    let gl, program, buffer, ro, yaw = -.42, pitch = .28, zoom = 1, destroyed = false, pointer = null, mode = '2d';
+    let gl, program, buffer, ro, yaw = -.42, pitch = .28, roll = 0, zoom = 1, destroyed = false, pointer = null, mode = '2d';
     let vertices = [], faces = [], selectedClue = null;
     let spinning = 0, opened = false, opening = 0;
     const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
@@ -172,9 +172,10 @@
     }
 
     function rotate(p) {
-      const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
+      const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
       const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy;
-      return [x,p[1]*cx-z*sx,p[1]*sx+z*cx];
+      const y=p[1]*cx-z*sx, rz=p[1]*sx+z*cx;
+      return [x*cr-y*sr,x*sr+y*cr,rz];
     }
     function matrix() {
       const a=rotate([1,0,0]),b=rotate([0,1,0]),c=rotate([0,0,1]);
@@ -184,7 +185,7 @@
       return new Float32Array([a[0]*sx,a[1]*sy,-a[2]/8,0,b[0]*sx,b[1]*sy,-b[2]/8,0,c[0]*sx,c[1]*sy,-c[2]/8,0,0,0,0,1]);
     }
     function render() {
-      host.dataset.yaw=yaw.toFixed(3); host.dataset.pitch=pitch.toFixed(3); host.dataset.zoom=zoom.toFixed(2);
+      host.dataset.yaw=yaw.toFixed(3); host.dataset.pitch=pitch.toFixed(3); host.dataset.roll=roll.toFixed(3); host.dataset.zoom=zoom.toFixed(2);
       if(mode==='2d'){fallback.querySelector('img').style.transform='scale('+zoom+')';positionHotspots();return;}
       if(!gl || destroyed) return;
       const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
@@ -292,7 +293,7 @@
     }
     function turn(dir){
       if(dir==='spin'){spin();return;}
-      if(dir==='reset'){yaw=-.42;pitch=.28;zoom=1;}
+      if(dir==='reset'){yaw=-.42;pitch=.28;roll=0;zoom=1;}
       if(dir==='lid'){yaw=-.22;pitch=.88;zoom=1.35;}
       if(dir==='left')yaw-=.35;
       if(dir==='right')yaw+=.35;
@@ -316,13 +317,18 @@
         pitch = clamp(pitch + dy, -.45, 1.15);
         render();
       },
+      rollByHand(delta){
+        if(mode!=='3d'||destroyed)return;
+        roll+=delta;
+        render();
+      },
       zoomByHand(scale){
         if(destroyed)return;
         zoom=clamp(zoom*scale,.8,1.75);
         render();
       },
       openTab,
-      reset(){yaw=-.42;pitch=.28;zoom=1;selectedClue=null;host.querySelectorAll('[data-clue]').forEach(b=>b.setAttribute('aria-pressed','false'));render();},
+      reset(){yaw=-.42;pitch=.28;roll=0;zoom=1;selectedClue=null;host.querySelectorAll('[data-clue]').forEach(b=>b.setAttribute('aria-pressed','false'));render();},
       useFallback(){changeView('2d');positionHotspots();},
       destroy(){destroyed=true;cancelAnimationFrame(spinning);cancelAnimationFrame(opening);ro.disconnect();if(gl){gl.deleteBuffer(buffer);gl.deleteProgram(program);}host.replaceChildren();},
       get mode(){return mode;},get selected(){return selectedClue;}

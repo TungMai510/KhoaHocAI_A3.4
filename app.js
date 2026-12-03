@@ -117,7 +117,7 @@ if(page==='challenge'){
   }
   function cameraHint(){
     if(!clueFound){
-      return (viewer?.mode==='3d' ? 'Khám phá vật chứng: chụm ngón cái với ngón trỏ một tay rồi kéo để xoay; chụm hai tay và tách/khép để đổi kích thước. ' : '') +
+      return (viewer?.mode==='3d' ? 'Khám phá vật chứng: chụm ngón cái với ngón trỏ một tay rồi kéo để ngắm; chụm ngón cái–trỏ ở cả hai tay, đặt hai tay hai bên lon rồi xoay vòng tròn để lật lon. Tách/khép hai tay để đổi kích thước. ' : '') +
         'Khi nhìn thấy chi tiết hữu ích, chọn “Chi tiết trên nắp” bên dưới vật chứng. Camera chưa chọn đáp án.';
     }
     return 'Em đã chọn chi tiết trên nắp. Giơ 1 ngón trỏ để dự đoán Chai, hoặc 2 ngón chữ V để dự đoán Lon; giữ yên 1 giây để xác nhận.';
@@ -160,7 +160,7 @@ if(page==='challenge'){
             const delta=angle-twoHand.angle;
             // The angle of the line is unchanged when the tracker swaps hand order.
             const turn=Math.atan2(Math.sin(2*delta),Math.cos(2*delta))/2;
-            if(Math.abs(turn)>.015)viewer.rotateByHand(clamp(turn*2.2,-.28,.28),0);
+            if(Math.abs(turn)>.015)viewer.rollByHand(clamp(turn*2.2,-.28,.28));
           }
           twoHand=gap>.07 ? {gap,angle} : null;
         }
@@ -246,7 +246,7 @@ if(page==='challenge'){
     bringIntoView(clueFound?$('verdict'):$('clue-feedback'));
   }
   $('more-clue').onclick=()=>{
-    if(!guess)return;$('blur-stage').hidden=true;$('investigate-stage').hidden=false;$('case-instruction').textContent='Tìm chi tiết giúp em phân biệt chai và lon.';
+    if(!guess)return;$('blur-stage').hidden=true;$('investigate-stage').hidden=false;$('case-instruction').textContent='Ảnh mờ dễ làm ta đoán nhầm. Hãy tìm manh mối trước khi kết luận.';
     // Module cung cấp sẵn cả WebGL và ảnh tương tác, không cần tải mạng.
     viewer=window.createEvidenceModel($('model-host'),clueSelected);
     $('investigate-stage').scrollIntoView({block:'start'});
