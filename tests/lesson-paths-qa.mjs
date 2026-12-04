@@ -59,7 +59,7 @@ const routes = [
   ['bai-1/hl2_mo_phong.html', 'hl2_mo_phong.html', '#model-host'],
   ['bai-1/hl3_luyen_tap.html', 'hl3_luyen_tap.html', '#quiz-next'],
   ['bai-2/', 'bai-2/', '#workbench'],
-  ['bai-3/', 'bai3_y_tuong.html', '#q5-next'],
+  ['bai-3/', 'bai-3/phong-y-tuong/index.html', '#part-a'],
   ['bai-4/', 'bai4_cai_tien.html', '#l4-start'],
 ];
 

@@ -30,7 +30,15 @@ LESSON_FILES = {
         "Moodle/Quay_mon_ngon_SCORM12.zip",
     ),
     2: ("assets/favicon.svg", "azota-embed.css", "azota-embed.js"),
-    3: (*LESSON_STYLES, "bai3_y_tuong.html", "lesson3.js", "assets/can.svg"),
+    3: (
+        *LESSON_STYLES, "bai3_y_tuong.html", "lesson3.js", "assets/can.svg",
+        "bai-3/phong-y-tuong/index.html", "bai-3/phong-y-tuong/game.js",
+        "bai-3/phong-y-tuong/game.css", "bai-3/phong-y-tuong/data.js",
+        "bai-3/phong-y-tuong/squirrel.svg", "bai-3/phong-y-tuong/in-the-giay.html",
+        "bai-3/phong-y-tuong/fonts/nunito-regular.ttf", "bai-3/phong-y-tuong/fonts/nunito-extra-bold.ttf",
+        "bai-3/phong-y-tuong/fonts/OFL.txt",
+        "bai-3/phong-y-tuong/imsmanifest.xml", "Moodle/Phong_y_tuong_SCORM12.zip",
+    ),
     4: (
         *LESSON_STYLES, "bai4_cai_tien.html", "lesson4.js", "assets/can.svg",
         "assets/test-bottle.svg", "assets/test-bottle-side.svg",

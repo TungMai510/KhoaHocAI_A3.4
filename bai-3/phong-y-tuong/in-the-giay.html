@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản giấy · Sóc và Phòng thiết kế ý tưởng AI</title>
+<link rel="icon" href="squirrel.svg" type="image/svg+xml">
+<style>
+:root{--ink:#234b3c;--green:#23664b;--muted:#556a58;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#faf4e4;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:#fffdf5;border-bottom:1px solid #ddd5bd}
+.toolbar button,.toolbar a{min-height:44px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:12px;font:inherit;font-weight:700}
+.toolbar button{background:var(--green);color:#fff;border:2px solid #1e5a40;cursor:pointer}
+.toolbar a{color:var(--green)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a8501c;outline-offset:3px}
+.page{background:#fff;max-width:210mm;margin:16px auto;padding:14mm 12mm;box-shadow:0 2px 10px #0002}
+h1{font-size:1.5rem;margin:0 0 6px}
+h2{font-size:1.15rem;margin:0 0 8px;color:var(--green)}
+h3{font-size:1rem;margin:12px 0 6px}
+.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.note{font-size:.85rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,58mm),1fr));gap:0;margin-bottom:8px}
+.cut{border:1.5px dashed #8a9a80;padding:8px 10px;min-height:22mm;display:flex;flex-direction:column;gap:4px;break-inside:avoid}
+.cut.head{background:#fff5cf}
+.cut.chip-card{min-height:14mm;justify-content:center;font-weight:700}
+.cut small{color:var(--muted);font-size:.72rem}
+.cut .tag{align-self:flex-start;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+/* Bảng ghép in được */
+.pboard{border:2.5px solid var(--green);border-radius:5mm;padding:4mm;margin:0 0 6mm;break-inside:avoid}
+.pboard h3{margin:0 0 3mm}
+.pslots{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.pboard.four .pslots{grid-template-columns:repeat(4,1fr)}
+.pslot{border:2px dashed #6d7f70;border-radius:4mm;padding:3mm;min-height:34mm;display:flex;flex-direction:column;gap:2mm}
+.pslot b{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+.pslot .frame{font-size:.95rem;line-height:2.1}
+.pusage{margin-top:3mm;border:2px dashed #6d7f70;border-radius:4mm;padding:3mm;min-height:22mm}
+.pusage b{display:block;font-size:.85rem;color:var(--green)}
+.sheet-box{border:1.5px solid #555;border-radius:3mm;padding:6px 10px;margin:6px 0;min-height:16mm}
+.key li{margin-bottom:4px}
+.ok{color:#1d5c3e;font-weight:800}
+.no-fit{color:#7a3d14;font-weight:800}
+.key-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer}
+.key-toggle input{width:22px;height:22px}
+.teacher-only{border:3px dashed #7a3d14}
+.teacher-banner{margin:0 0 10px;padding:8px 12px;background:#7a3d14;color:#fff;font-weight:800;border-radius:6px;text-align:center}
+.no-key .teacher-only{opacity:.45}
+@media (max-width:600px){.page{padding:16px 12px;margin:10px 8px}.pslots,.pboard.four .pslots{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff}
+  .toolbar{display:none}
+  .page{box-shadow:none;margin:0;max-width:none;padding:0;break-after:page}
+  .page:last-child{break-after:auto}
+  .teacher-only{break-before:page;border:2px dashed #000}
+  .teacher-banner{background:#fff;color:#000;border:2px solid #000}
+  .no-key .teacher-only{display:none}
+  .no-key #page-q6{break-after:auto}
+  @page{size:A4;margin:12mm}
+}
+</style>
+<script src="data.js" defer></script>
+</head>
+<body>
+<div class="toolbar"><strong>Bản giấy cho lớp ít máy</strong><label class="key-toggle"><input type="checkbox" id="with-key" checked> In kèm trang đáp án (dành cho giáo viên)</label><span><button type="button" id="print">In bộ thẻ và phiếu</button> <a href="index.html">← Về trò chơi</a></span></div>
+<main id="paper">
+  <section class="page" id="page-guide" data-teacher>
+    <span class="eyebrow">Bài 3 · Từ vấn đề đến ý tưởng AI · Bản giấy</span>
+    <h1>Sóc và Phòng thiết kế ý tưởng AI</h1>
+    <p>Bản giấy đi theo đúng thứ tự trò chơi trên máy. Lớp không đủ máy vẫn chơi được theo nhóm. <strong>Không có điểm số.</strong> Giáo viên nhận xét và gợi ý cho học sinh thử lại.</p>
+    <p>Mỗi nhóm có một <strong>Bảng ghép ý tưởng</strong> (trang 2). Mỗi bước ghép thêm một miếng: Ai gặp khó? → Máy học từ gì? → Máy giúp gì? Phần C thêm miếng “Ai dùng?”. Trên phiếu nộp, các miếng giữ tên chính thức: Vấn đề, Dữ liệu, Kết quả, Người sử dụng.</p>
+    <ol>
+      <li><strong>Phần A · Cùng Sóc làm mẫu (khoảng 8 phút):</strong> Giáo viên đọc tình huống góc chai, lon. Nhóm chọn câu nói rõ <em>ai gặp khó, khó ở đâu</em>, chọn các thẻ giúp máy học, rồi chọn việc máy giúp. Đặt từng thẻ đúng lên bảng. Thẻ “Thước này của ai?” là thử thách thêm, có thể bỏ qua.</li>
+      <li><strong>Phần B · Em tự ghép 2 ý tưởng (khoảng 15 phút, Q5):</strong> Nhóm bốc thẻ chỗ (đồ thất lạc, kệ sách, bạn Y Linh, vườn trường) hoặc tự nghĩ. Điền khung câu trên bảng. <strong>Ý tưởng 1</strong> (cùng làm): có thể ghép toàn bằng thẻ gợi ý. <strong>Ý tưởng 2</strong> (tự làm): em tự viết ít nhất một chỗ, ví dụ thêm vài chữ vào thẻ. Cuối mỗi ý tưởng, đọc lại: “Máy học như vậy thì giúp được không?” Mỗi em chép 2 ý tưởng vào Phiếu Q5.</li>
+      <li><strong>Phần C · Ai dùng, dùng thế nào? (khoảng 10 phút, mở rộng Q6):</strong> Em chọn 1 ý tưởng, ghép thêm miếng “Ai dùng?” và dòng cách dùng. Bạn cùng nhóm đóng vai “Người dùng hỏi”, rút một thẻ câu hỏi. Em sửa một miếng và ghi cả <em>bản đầu</em> và <em>bản rõ hơn</em>.</li>
+    </ol>
+    <p class="note">Nội dung là dữ liệu minh họa, đang chờ người phụ trách Bài 3 duyệt. Không ghi họ tên đầy đủ, địa chỉ, ảnh mặt lên phiếu.</p>
+  </section>
+
+  <section class="page" id="page-board"><span class="eyebrow">Bảng ghép ý tưởng (đặt thẻ hoặc viết vào từng miếng)</span><div id="board-paper"></div></section>
+  <section class="page" id="page-a"><span class="eyebrow">Phần A · Cùng Sóc làm mẫu (cắt theo đường nét đứt)</span><h2>Góc thu gom chai, lon</h2><div id="a-cards" class="grid"></div></section>
+  <section class="page" id="page-b"><span class="eyebrow">Phần B · Thẻ chỗ và thẻ gợi ý (cắt theo đường nét đứt)</span><h2>Chọn chỗ có người gặp khó</h2><div id="b-places" class="grid"></div><div id="b-chips"></div></section>
+  <section class="page" id="page-q5"><span class="eyebrow">Phiếu nộp Q5 · Phần chính</span><h2>Phiếu Q5 · Ý tưởng AI ba miếng ghép</h2><p class="note">Em ghép hai ý tưởng về hai khó khăn khác nhau. Đừng ghi họ tên thật, địa chỉ hay ảnh mặt.</p><div id="q5-blank"></div></section>
+  <section class="page" id="page-q6"><span class="eyebrow">Phiếu nộp Q6 · Phần làm thêm</span><h2>Phiếu Q6 · Ai dùng, dùng thế nào?</h2><p>Em làm thêm với ý tưởng số ……</p><div id="q6-blank"></div><h2>Thẻ “Người dùng hỏi” (cắt ra để rút)</h2><div class="grid" id="ask-cards"></div></section>
+  <section class="page teacher-only" id="page-key" aria-labelledby="key-title"><p class="teacher-banner">Dành cho giáo viên – không phát cho học sinh</p><h2 id="key-title">Đáp án và lý do</h2><div id="answer-key"></div></section>
+</main>
+<script>
+'use strict';
+document.addEventListener('DOMContentLoaded', () => {
+  const D = window.PHONG_Y_TUONG_DATA;
+  const A = D.partA, B = D.partB, C = D.partC;
+  const $ = id => document.getElementById(id);
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function cut(parts, cls) { const c = el('div', 'cut' + (cls ? ' ' + cls : '')); parts.forEach(p => c.append(p)); return c; }
+  const chipText = c => (typeof c === 'string' ? c : c.text);
+  const FRAMES = { problem: 'Bạn ……… gặp khó khi ………………', data: 'Máy học từ ………………………', support: 'Máy giúp ………………………', user: '……………… dùng lời máy gợi ý.' };
+
+  // Bảng ghép: 3 miếng + miếng 4 + dòng cách dùng, có khung câu.
+  function board(title, four, withFrames = true) {
+    const box = el('div', 'pboard' + (four ? ' four' : ''));
+    box.append(el('h3', '', title));
+    const slots = el('div', 'pslots');
+    D.board.slots.slice(0, four ? 4 : 3).forEach((s, i) => {
+      const slot = el('div', 'pslot');
+      slot.append(el('b', '', 'Miếng ' + (i + 1) + ' · ' + s.label));
+      if (withFrames) slot.append(el('span', 'frame', FRAMES[s.key]));
+      slots.append(slot);
+    });
+    box.append(slots);
+    if (four) {
+      const usage = el('div', 'pusage');
+      usage.append(el('b', '', D.board.usage.label), el('span', 'frame', 'Bạn ấy ……………………… . Nếu máy sai, ……………………… .'));
+      box.append(usage);
+    }
+    return box;
+  }
+  $('board-paper').append(board('Bảng ghép ý tưởng', true));
+
+  // Phần A: tình huống, 3 câu A1, 5 thẻ A2, 3 thẻ A3, thẻ thử thách.
+  const a = $('a-cards');
+  a.append(cut([el('span', 'tag', 'Tình huống'), el('strong', '', A.a1.situation), el('span', '', D.scenes.a1.task)], 'head'));
+  A.a1.choices.forEach(c => a.append(cut([el('span', 'tag', 'A1 · Ai gặp khó?'), el('span', '', c.text)])));
+  a.append(cut([el('span', 'tag', 'A2 · Máy xem gì?'), el('strong', '', D.scenes.a2.task), el('span', '', D.scenes.a2.term)], 'head'));
+  A.a2.cards.forEach(c => a.append(cut([el('span', 'tag', 'A2 · Máy xem gì?'), el('span', '', c.text)])));
+  A.a3.choices.forEach(c => a.append(cut([el('span', 'tag', 'A3 · Máy giúp gì?'), el('span', '', c.text)])));
+  a.append(cut([el('span', 'tag', 'Thử thách thêm'), el('strong', '', A.trap.title), el('span', '', A.trap.situation)], 'head'));
+  A.trap.options.forEach((o, i) => a.append(cut([el('span', 'tag', 'Cách ' + (i + 1)), el('span', '', o.text)])));
+
+  // Phần B: thẻ chỗ (vườn trường kèm lời Sóc) và thẻ gợi ý theo chỗ trống.
+  B.places.forEach(p => {
+    const parts = [el('span', 'tag', 'Thẻ chỗ'), el('strong', '', p.label), el('span', '', p.situation)];
+    if (p.noAI) parts.push(el('small', '', 'Sóc: ' + D.soc.vuon));
+    $('b-places').append(cut(parts, 'head'));
+  });
+  const NAMES = { who: 'Bạn ………', hard: 'gặp khó khi ………', data: 'Máy học từ ………', support: 'Máy giúp ………' };
+  B.places.filter(p => p.chips).forEach(p => {
+    $('b-chips').append(el('h3', '', 'Thẻ gợi ý · ' + p.label));
+    const grid = el('div', 'grid');
+    ['who', 'hard', 'data', 'support'].forEach(k => p.chips[k].forEach(c => grid.append(cut([el('span', 'tag', NAMES[k]), el('span', '', chipText(c))], 'chip-card'))));
+    $('b-chips').append(grid);
+  });
+
+  // Phiếu Q5: 2 bảng ghép trống có khung câu. Phiếu Q6: bảng 4 miếng + dòng cách dùng + bản đầu / bản rõ hơn.
+  [1, 2].forEach(n => $('q5-blank').append(board('Ý tưởng ' + n, false)));
+  $('q6-blank').append(board('Ý tưởng em làm thêm', true));
+  const fix = el('div', 'sheet-box');
+  fix.append(el('b', '', 'Sau khi nghe bạn hỏi · Câu bạn hỏi: …………………………………'), el('br'), el('span', '', 'Miếng em sửa: ……………………'), el('br'), el('span', '', 'Bản đầu: …………………………………………………………'), el('br'), el('span', '', 'Bản rõ hơn: ……………………………………………………'));
+  $('q6-blank').append(fix);
+  C.askCards.forEach(q => $('ask-cards').append(cut([el('small', '', 'Người dùng hỏi'), el('strong', '', q)], 'head')));
+
+  // Trang đáp án cho giáo viên.
+  const key = $('answer-key');
+  const list = (title, rows) => { key.append(el('h3', '', title)); const ul = el('ul', 'key'); rows.forEach(r => ul.append(r)); key.append(ul); };
+  const row = (ok, text) => { const li = el('li'); li.append(el('span', ok ? 'ok' : 'no-fit', ok ? '✔ ' : '✘ '), document.createTextNode(text)); return li; };
+  list('A1 · Ai gặp khó?', A.a1.choices.map(c => row(c.correct, c.text + ' — ' + c.why)));
+  list('Tên chính thức của các miếng (dùng trên phiếu nộp)', D.partC.fields.map(x => el('li', '', x.label + ' → ' + x.copy)));
+  list('A2 · Máy xem gì?', A.a2.cards.map(c => row(c.fit, c.text + ' — ' + c.why)));
+  list('A3 · Máy giúp gì?', A.a3.choices.map(c => row(c.correct, c.text + ' — ' + c.why)));
+  list('Bảng mẫu của Sóc', [A.a1.fill, A.a2.fill, A.a3.fill].map(x => el('li', '', x)));
+  list('Thử thách thêm · ' + A.trap.title, A.trap.options.map(o => row(o.correct, o.text + ' — ' + o.why)));
+  key.append(el('p', '', A.trap.takeaway + ' ' + A.trap.more));
+  list('Phần B · Vườn trường', [el('li', '', D.soc.vuon)]);
+  list('Phần B · Thẻ dữ liệu không giúp máy học', B.places.filter(p => p.chips).flatMap(p => p.chips.data.filter(c => !c.fit).map(c => row(false, p.label + ': ' + c.text + ' — ' + c.why))));
+  list('Phần B · Câu tự kiểm cuối mỗi ý tưởng', [el('li', '', D.scenes.b4.check)]);
+  list('Phần B · Ý tưởng 2 (tự làm)', [el('li', '', D.soc.b0second), el('li', '', 'Nếu cả 4 chỗ đều là thẻ nguyên văn: ' + D.partB.messages.ownWords)]);
+  list('Ý giải thích thêm (mục “Xem thêm” trong trò chơi)', Object.entries(D.more).map(([k, lines]) => el('li', '', 'Phần ' + k.toUpperCase() + ': ' + lines.join(' '))));
+  $('with-key').addEventListener('change', () => document.body.classList.toggle('no-key', !$('with-key').checked));
+  $('print').addEventListener('click', () => { try { window.print(); } catch (_) { /* bỏ qua */ } });
+});
+</script>
+</body>
+</html>
