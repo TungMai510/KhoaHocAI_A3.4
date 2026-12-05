@@ -43,7 +43,7 @@ if(page==='challenge'){
   let cameraActive=false,mediaStream=null,handLandmarker=null,rafId=0;
   let cameraRequest=0,cameraStarting=false,grip=null,twoHand=null,lastFrameAt=0;
   let pointerMode=false, signSince=null, signLatched=false, liftGrip=null;
-  let pointerPosition=null, dwellButton=null, dwellSince=0, lastChosen=null;
+  let pointerPosition=null, hoverTarget=null, pointerArmed=false;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -63,14 +63,26 @@ if(page==='challenge'){
   }
 
   function clearPointer(){
-    dwellButton?.classList.remove('hand-hover');
-    dwellButton=null;
+    hoverTarget?.classList.remove('hand-hover');
+    hoverTarget=null;
+    pointerPosition=null;
+    pointerArmed=false;
     $('answer-cursor').hidden=true;
-    $('answer-dwell').hidden=true;
-
   }
 
-  function followPointer(tip,now){
+  function pointAt(tip,pinch){
+    const closed=pinch.amount<.34;
+    const open=pinch.amount>.55;
+    if(closed){
+      if(pointerArmed){
+        pointerArmed=false;
+        // The cursor stays on the target the pupil aimed at before pinching.
+        hoverTarget?.click();
+      }
+      return;
+    }
+    if(!open)return;
+    pointerArmed=true;
     const x=clamp((1-tip.x-.12)/.76,0,1)*(innerWidth-1);
     const y=clamp((tip.y-.12)/.76,0,1)*(innerHeight-1);
     pointerPosition=pointerPosition
@@ -85,22 +97,10 @@ if(page==='challenge'){
     else if(pointerPosition.y>innerHeight-edge)window.scrollBy(0,8);
     const target=document.elementFromPoint(pointerPosition.x,pointerPosition.y)
       ?.closest('[data-verdict], [data-clue], [data-hotspot], #challenge-next');
-    if(target!==dwellButton){
-      dwellButton?.classList.remove('hand-hover');
-      dwellButton=target;
-      dwellSince=now;
-      if(target!==lastChosen)lastChosen=null;
-      target?.classList.add('hand-hover');
-    }
-    const waiting=target&&target!==lastChosen;
-    $('answer-dwell').hidden=!waiting;
-    if(!waiting)return;
-    const progress=clamp((now-dwellSince)/950,0,1);
-    $('answer-dwell').value=progress;
-    if(progress===1){
-      lastChosen=target;
-      $('answer-dwell').hidden=true;
-      target.click();
+    if(target!==hoverTarget){
+      hoverTarget?.classList.remove('hand-hover');
+      hoverTarget=target;
+      hoverTarget?.classList.add('hand-hover');
     }
   }
 
@@ -108,14 +108,13 @@ if(page==='challenge'){
     $('camera-sign-guide').hidden=!cameraActive;
 
     $('camera-sign-guide').textContent=pointerMode
-      ? 'Giơ ngón trỏ để rê chấm vàng. Giữ chấm trên đáp án 1 giây. Giơ ✌ lần nữa để quay lại xoay.'
+      ? 'Rê con trỏ bằng ngón trỏ. Chụm ngón cái và ngón trỏ để bấm. Mở hai ngón ra trước khi bấm lần nữa. Giơ ✌ để quay lại xoay.'
       : 'Giơ ✌ một lúc để bật con trỏ chọn đáp án.';
     if(cameraActive)feedback('camera-status',cameraHint());
   }
   function switchCameraMode(){
     if(!cameraActive)return;
     pointerMode=!pointerMode;
-    lastChosen=null;
     clearPointer();
     updateCameraMode();
 
@@ -123,7 +122,7 @@ if(page==='challenge'){
   function stopCamera(msg=''){
     cameraRequest++;
     cameraStarting=false;cameraActive=false;grip=null;twoHand=null;lastFrameAt=0;
-    pointerMode=false;signSince=null;signLatched=false;lastChosen=null;liftGrip=null;pointerPosition=null;
+    pointerMode=false;signSince=null;signLatched=false;liftGrip=null;
     if(rafId){cancelAnimationFrame(rafId);rafId=0;}
     clearPointer();
     updateCameraMode();
@@ -220,12 +219,8 @@ if(page==='challenge'){
         grip=null;
         twoHand=null;
         liftGrip=null;
-        if(pointerMode&&pose!=='switch'&&lm?.length===1)followPointer(lm[0][8],now);
-        else if(pointerMode){
-          dwellButton?.classList.remove('hand-hover');
-          dwellButton=null;
-          $('answer-dwell').hidden=true;
-        }else clearPointer();
+        if(pointerMode&&pose!=='switch'&&lm?.length===1&&first)pointAt(lm[0][8],first);
+        else clearPointer();
       }else{
         const limit=twoHand ? .58 : .44;
         if(viewer&&first?.amount<limit&&second?.amount<limit){
