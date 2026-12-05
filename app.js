@@ -42,7 +42,7 @@ if(page==='challenge'){
   let guess=null,clueFound=false,solved=false,viewer=null,canOpened=false;
   let cameraActive=false,mediaStream=null,handLandmarker=null,rafId=0;
   let cameraRequest=0,cameraStarting=false,grip=null,twoHand=null,lastFrameAt=0;
-  let pointerMode=false, signSince=null, signLatched=false;
+  let pointerMode=false, signSince=null, signLatched=false, liftGrip=null;
   let pointerPosition=null, dwellButton=null, dwellSince=0, lastChosen=null;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -63,27 +63,28 @@ if(page==='challenge'){
   }
 
   function clearPointer(){
-    pointerPosition=null;
+    dwellButton?.classList.remove('hand-hover');
     dwellButton=null;
     $('answer-cursor').hidden=true;
     $('answer-dwell').hidden=true;
-    document.querySelector('[data-verdict].hand-hover')?.classList.remove('hand-hover');
+
   }
 
   function followPointer(tip,now){
-    const area=$('answer-pad');
-    const bounds=area.getBoundingClientRect();
-    const x=clamp((1-tip.x-.15)/.7,0,1);
-    const y=clamp((tip.y-.15)/.7,0,1);
+    const x=clamp((1-tip.x-.12)/.76,0,1)*(innerWidth-1);
+    const y=clamp((tip.y-.12)/.76,0,1)*(innerHeight-1);
     pointerPosition=pointerPosition
       ? {x:pointerPosition.x+(x-pointerPosition.x)*.5,y:pointerPosition.y+(y-pointerPosition.y)*.5}
       : {x,y};
     const cursor=$('answer-cursor');
     cursor.hidden=false;
-    cursor.style.left=(pointerPosition.x*100)+'%';
-    cursor.style.top=(pointerPosition.y*100)+'%';
-    const target=document.elementFromPoint(bounds.left+pointerPosition.x*bounds.width,
-      bounds.top+pointerPosition.y*bounds.height)?.closest('[data-verdict]');
+    cursor.style.left=pointerPosition.x+'px';
+    cursor.style.top=pointerPosition.y+'px';
+    const edge=32;
+    if(pointerPosition.y<edge)window.scrollBy(0,-8);
+    else if(pointerPosition.y>innerHeight-edge)window.scrollBy(0,8);
+    const target=document.elementFromPoint(pointerPosition.x,pointerPosition.y)
+      ?.closest('[data-verdict], [data-clue], [data-hotspot], #challenge-next');
     if(target!==dwellButton){
       dwellButton?.classList.remove('hand-hover');
       dwellButton=target;
@@ -105,12 +106,10 @@ if(page==='challenge'){
 
   function updateCameraMode(){
     $('camera-sign-guide').hidden=!cameraActive;
-    $('camera-mode-btn').disabled=!cameraActive;
-    $('camera-mode-btn').textContent=pointerMode?'Quay lại xoay':'Dùng tay chọn đáp án';
+
     $('camera-sign-guide').textContent=pointerMode
       ? 'Giơ ngón trỏ để rê chấm vàng. Giữ chấm trên đáp án 1 giây. Giơ ✌ lần nữa để quay lại xoay.'
       : 'Giơ ✌ một lúc để bật con trỏ chọn đáp án.';
-    $('answer-mode').hidden=!cameraActive||!pointerMode;
     if(cameraActive)feedback('camera-status',cameraHint());
   }
   function switchCameraMode(){
@@ -119,18 +118,16 @@ if(page==='challenge'){
     lastChosen=null;
     clearPointer();
     updateCameraMode();
-    if(pointerMode)bringIntoView($('verdict'));
+
   }
-  $('camera-mode-btn').addEventListener('click',switchCameraMode);
   function stopCamera(msg=''){
     cameraRequest++;
     cameraStarting=false;cameraActive=false;grip=null;twoHand=null;lastFrameAt=0;
-    pointerMode=false;signSince=null;signLatched=false;lastChosen=null;
+    pointerMode=false;signSince=null;signLatched=false;lastChosen=null;liftGrip=null;pointerPosition=null;
     if(rafId){cancelAnimationFrame(rafId);rafId=0;}
     clearPointer();
     updateCameraMode();
     $('camera-preview').hidden=true;
-    updateCameraMode();
     $('camera-off-tip').hidden=false;
     const video=$('camera-video');
     if(video){try{video.pause();}catch(_){}video.srcObject=null;}
@@ -158,17 +155,36 @@ if(page==='challenge'){
   }
   function cameraHint(){
     if(pointerMode)return 'Đang dùng con trỏ để chọn đáp án.';
-    if(!canOpened)return 'Muốn bật khoen? Chụm ngón cái và ngón trỏ ở cả hai tay. Giữ một tay yên, nhấc tay kia thẳng lên.';
+    if(clueFound&&!canOpened)return 'Để bật khoen: chụm ngón cái và ngón trỏ ở cả hai tay. Giữ hai tay ngang nhau chốc lát, rồi kéo một tay lên.';
     if(viewer?.mode==='3d')return 'Chụm ngón cái và ngón trỏ rồi kéo để xoay. Chụm cả hai tay rồi xoay vòng để lật vật chứng.';
     return 'Em có thể chạm vào các chi tiết dưới hình để khám phá.';
   }
 
-  function isLiftingTab(left,right,start){
-    if(!start||canOpened)return false;
-    const lifts=(hand,origin)=>origin.y-hand.y>.09&&Math.abs(hand.x-origin.x)<.10;
-    const steady=(hand,origin)=>pointDistance(hand,origin)<.065;
-    return (steady(left,start[0])&&lifts(right,start[1]))||
-      (steady(right,start[1])&&lifts(left,start[0]));
+  function trackLifting(left,right,now){
+    if(!clueFound||canOpened){liftGrip=null;return false;}
+    const tilt=left.y-right.y;
+    if(!liftGrip){
+      if(Math.abs(tilt)<.09)liftGrip={left,right,since:now,ready:false};
+      return false;
+    }
+    const leftMove=left.y-liftGrip.left.y;
+    const rightMove=right.y-liftGrip.right.y;
+    if(!liftGrip.ready){
+      if(pointDistance(left,liftGrip.left)>.045||pointDistance(right,liftGrip.right)>.045){
+        liftGrip=null;
+      }else if(now-liftGrip.since>280){
+        liftGrip.ready=true;
+        feedback('camera-status','Đã giữ khoen. Giữ một tay yên, kéo tay kia lên.');
+      }
+      return false;
+    }
+    if(Math.max(leftMove,rightMove)>.09 ||
+        Math.abs(left.x-liftGrip.left.x)>.12 || Math.abs(right.x-liftGrip.right.x)>.12){
+      liftGrip=null;
+      return false;
+    }
+    return (leftMove<-.065&&Math.abs(rightMove)<.065) ||
+      (rightMove<-.065&&Math.abs(leftMove)<.065);
   }
   function processHandFrame(){
     if(!cameraActive||!handLandmarker)return;
@@ -203,16 +219,20 @@ if(page==='challenge'){
       if(pointerMode||pose==='switch'){
         grip=null;
         twoHand=null;
-        if(pointerMode&&pose==='point')followPointer(lm[0][8],now);
-        else clearPointer();
+        liftGrip=null;
+        if(pointerMode&&pose!=='switch'&&lm?.length===1)followPointer(lm[0][8],now);
+        else if(pointerMode){
+          dwellButton?.classList.remove('hand-hover');
+          dwellButton=null;
+          $('answer-dwell').hidden=true;
+        }else clearPointer();
       }else{
-        const limit=twoHand ? .42 : .30;
+        const limit=twoHand ? .58 : .44;
         if(viewer&&first?.amount<limit&&second?.amount<limit){
           const [left,right]=[first,second].sort((a,b)=>a.x-b.x);
           const dx=right.x-left.x,dy=right.y-left.y;
           const gap=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
-          const start=twoHand?.start??[left,right];
-          if(isLiftingTab(left,right,start)){
+          if(trackLifting(left,right,now)){
             openCan();
           }else if(gap>.07){
             if(twoHand){
@@ -221,10 +241,12 @@ if(page==='challenge'){
               const turn=Math.atan2(Math.sin(2*delta),Math.cos(2*delta))/2;
               if(Math.abs(turn)>.015)viewer.rollByHand(clamp(turn*2.2,-.28,.28));
             }
-            twoHand={gap,angle,start};
+            twoHand={gap,angle};
           }else twoHand=null;
           grip=null;
         }else{
+          if(liftGrip?.ready&&cameraActive)feedback('camera-status',cameraHint());
+          liftGrip=null;
           twoHand=null;
           if(viewer?.mode==='3d'&&first?.amount<(grip ? .42 : .27)){
             if(grip){
@@ -293,19 +315,16 @@ if(page==='challenge'){
     }else{
       feedback('clue-feedback',clue==='body'?'Màu xanh và dáng thân chưa đủ để phân biệt. Em thử nhìn phần trên của vật chứng nhé!':'Đáy tròn có thể gặp ở nhiều đồ vật. Em thử nhìn phần trên nhé!',false);
     }
-    if(clue==='tab')bringIntoView($('can-actions'));
-    else bringIntoView($('clue-feedback'));
+    if(!pointerMode)bringIntoView($('clue-feedback'));
   }
   $('more-clue').onclick=()=>{
     if(!guess)return;$('blur-stage').hidden=true;$('investigate-stage').hidden=false;$('case-instruction').textContent='Ảnh mờ dễ làm ta đoán nhầm. Hãy tìm manh mối trước khi kết luận.';
     // Module cung cấp sẵn cả WebGL và ảnh tương tác, không cần tải mạng.
     viewer=window.createEvidenceModel($('model-host'),clueSelected);
-    $('can-actions').hidden=false;
-    $('verdict').hidden=false;
     $('investigate-stage').scrollIntoView({block:'start'});
   };
   function openCan(){
-    if(!viewer||canOpened)return;
+    if(!viewer||!clueFound||canOpened)return;
     canOpened=true;
     grip=null;
     twoHand=null;
@@ -316,7 +335,7 @@ if(page==='challenge'){
   }
   $('open-can').addEventListener('click',openCan);
   function submitVerdict(choice){
-    if(!viewer)return;
+    if(!viewer||!clueFound)return;
     if(choice==='Chai'){
       solved=false;
       $('case-solved').hidden=true;

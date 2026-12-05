@@ -175,3 +175,8 @@ main:has(> .game-video-intro:not([hidden])) {
 #answer-pad .hand-hover { outline: 3px solid #a56419; outline-offset: 2px; }
 #answer-dwell { display: block; width: 100%; margin-top: .45rem; accent-color: #267759; }
 #answer-dwell[hidden] { display: none; }
+
+/* The hand pointer follows the index finger across this page. */
+#answer-cursor { position: fixed; z-index: 1000; border: 0; background: none; box-shadow: none; color: #9d5600; font-size: 24px; line-height: 1; width: auto; height: auto; transform: translate(-13%, -45%) rotate(215deg); pointer-events: none; text-shadow: 0 0 3px white; }
+#investigate-stage :is([data-rotate="left"], [data-rotate="right"], [data-rotate="up"], [data-rotate="down"], [data-rotate="reset"]) { display: none; }
+#investigate-stage .hand-hover { outline: 3px solid #a56419; outline-offset: 2px; }
