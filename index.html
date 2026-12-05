@@ -22,7 +22,17 @@
       <div class="welcome-copy">
         <h1 id="entry-title">Thám tử AI quanh em</h1>
         <p>Cùng Sóc nghe lời cô và tìm manh mối trong một bức ảnh.</p>
-        <a class="btn azota-expand" href="bai1_hoc_lieu.html#h1" target="_top" data-moodle-href="/mod/scorm/view.php?id=82">Mở vở học liệu</a>
+        <a id="open-lesson-workbook" class="btn azota-expand" href="bai1_hoc_lieu.html#h1" target="_top" data-moodle-href="/mod/scorm/view.php?id=82">Mở vở học liệu</a>
+        <script>
+          const schoolMoodle = 'https://elearning.fit.hcmue.edu.vn';
+          const fromSchoolMoodle = document.referrer.startsWith(schoolMoodle + '/');
+          const courseMode = new URLSearchParams(location.search).get('classroom') === 'hcmue';
+          if (fromSchoolMoodle || courseMode) {
+            const workbookLink = document.getElementById('open-lesson-workbook');
+            workbookLink.href = schoolMoodle + '/mod/scorm/view.php?id=82';
+            workbookLink.textContent = 'Sang mục 02 · Mở vở học liệu';
+          }
+        </script>
       </div>
       <img class="entry-art" src="assets/detective-desk.svg" alt="">
     </section>
