@@ -172,15 +172,19 @@ if(page==='challenge'){
       if(liftGrip&&now-liftGrip.lastSeen>180)liftGrip=null;
       return false;
     }
+    const centers=hands.map(hand=>({x:1-hand[9].x,y:hand[9].y}));
     const folded=hands.map(foldedFingers);
-    const fistIndex=folded[0]>=3&&folded[1]<3 ? 0 : folded[1]>=3&&folded[0]<3 ? 1 : -1;
-    const pulling=fistIndex===-1 ? null : pinches[1-fistIndex];
-    if(!pulling||pulling.amount>(liftGrip ? .55 : .43)){
+    const limit=liftGrip ? .55 : .43;
+    const candidates=[0,1].filter(i=>folded[i]>=3&&pinches[1-i]?.amount<limit);
+    const fistIndex=candidates.sort((a,b)=>liftGrip
+      ? pointDistance(centers[a],liftGrip.fist)-pointDistance(centers[b],liftGrip.fist)
+      : folded[b]-folded[a] || pinches[1-a].amount-pinches[1-b].amount)[0];
+    if(fistIndex===undefined){
       if(liftGrip&&now-liftGrip.lastSeen>180)liftGrip=null;
       return false;
     }
-    const center=hands[fistIndex][9];
-    const fist={x:1-center.x,y:center.y};
+    const pulling=pinches[1-fistIndex];
+    const fist=centers[fistIndex];
     const gap=pointDistance(fist,pulling);
     if(!liftGrip||now-liftGrip.lastSeen>180||pointDistance(fist,liftGrip.fist)>.12){
       liftGrip={fist,pulling,gap,lastSeen:now};
@@ -193,7 +197,7 @@ if(page==='challenge'){
     }
     const pullTravel=pointDistance(pulling,liftGrip.pulling);
     const fistTravel=pointDistance(fist,liftGrip.fist);
-    if(gap-liftGrip.gap>=.065&&pullTravel>fistTravel*.65)openCan();
+    if(gap-liftGrip.gap>=.065&&fistTravel<=Math.max(.025,pullTravel*.65))openCan();
     return true;
   }
   function processHandFrame(){
