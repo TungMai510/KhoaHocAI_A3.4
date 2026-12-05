@@ -10,10 +10,7 @@
   <link rel="stylesheet" href="bai1-hoc-lieu.css?v=video-intro">
 <link rel="stylesheet" href="workbook.css">
 <script src="scorm.js" defer></script>
-<link rel="stylesheet" href="soc-ocean.css">
-<script src="soc-ocean-pixels.js" defer></script>
-<script src="soc-ocean.js" defer></script>
-<script src="lesson.js" defer></script>
+<script src="lesson.js?v=code-org-oceans" defer></script>
 <script src="bai1-video.js?v=video-intro" defer></script></head>
 <body class="guided-lesson">
   <section class="video-intro" data-video-target="lesson-content" data-video-hash="#h1" hidden>
@@ -125,16 +122,35 @@
     </section>
 
     <section id="h5" class="activity" aria-labelledby="title-h5" hidden>
-      <h1 id="title-h5" tabindex="-1">Sóc dọn biển</h1>
-      <p>Em giúp Sóc phân loại ảnh dưới biển.</p>
-      <div id="soc-ocean" class="soc-ocean"></div>
+      <h1 id="title-h5" tabindex="-1">Thử AI for Oceans</h1>
+      <p>Dạy máy nhận ra cá, rồi xem máy phân loại ra sao.</p>
+      <a class="btn" id="ocean-tool" href="https://studio.code.org/courses/oceans/units/1/lessons/1/levels/2" target="_blank" rel="noopener noreferrer">Mở AI for Oceans (tab mới)</a>
+      <ol>
+        <li>Gắn nhãn <strong>Fish</strong> (cá) hoặc <strong>Not Fish</strong> (không phải cá) cho ảnh.</li>
+        <li>Bấm <strong>Continue</strong> để xem máy phân loại. Quay lại vở và ghi điều em thấy.</li>
+      </ol>
+      <label for="labels-used">Em đã dùng nhãn nào?</label>
+      <select id="labels-used">
+        <option value="">Chọn nhãn em đã dùng</option>
+        <option value="both">Cả Fish và Not Fish</option>
+        <option value="fish">Fish (cá)</option>
+        <option value="other">Not Fish (không phải cá)</option>
+      </select>
+      <label for="ocean-result">Em thấy gì sau khi máy phân loại?</label>
+      <select id="ocean-result">
+        <option value="">Chọn điều em quan sát</option>
+        <option value="fish">Em thấy cá trong nhóm máy xếp là cá</option>
+        <option value="mistake">Em thấy vật không phải cá trong nhóm máy xếp là cá</option>
+        <option value="empty">Em thấy máy không giữ lại vật nào</option>
+        <option value="unsure">Em đã xem nhưng chưa chắc máy xếp đúng</option>
+      </select>
     </section>
 
     <section id="h6" class="activity" aria-labelledby="title-h6" hidden>
       <h1 id="title-h6" tabindex="-1">Xem lại hai lần thử</h1>
       <p>Đọc lại kết quả. Nếu đúng với lần thử của em, bấm <strong>Hoàn thành</strong>.</p>
       <div class="diary-entry"><h2>Google Dịch</h2><p id="review-translate"></p><a href="#h4">Sửa lần em thử dịch</a></div>
-      <div class="diary-entry"><h2 id="review-ocean-title">Sóc dọn biển</h2><p id="review-ocean"></p><a href="#h5">Sửa lần em thử với ảnh</a></div>
+      <div class="diary-entry"><h2 id="review-ocean-title">AI for Oceans</h2><p id="review-ocean"></p><a href="#h5">Sửa lần em thử với ảnh</a></div>
       <button class="btn" id="finish" type="button">Hoàn thành</button>
       <a class="btn" id="onward" href="https://elearning.fit.hcmue.edu.vn/mod/scorm/view.php?id=83" target="_top" hidden>Tiếp tục sang Quầy món ngon của Sóc</a>
     </section>
