@@ -154,36 +154,47 @@ if(page==='challenge'){
   }
   function cameraHint(){
     if(pointerMode)return 'Đang dùng con trỏ để chọn đáp án.';
-    if(clueFound&&!canOpened)return 'Để bật khoen: chụm ngón cái và ngón trỏ ở cả hai tay. Giữ hai tay ngang nhau chốc lát, rồi kéo một tay lên.';
     if(viewer?.mode==='3d')return 'Chụm ngón cái và ngón trỏ rồi kéo để xoay. Chụm cả hai tay rồi xoay vòng để lật vật chứng.';
     return 'Em có thể chạm vào các chi tiết dưới hình để khám phá.';
   }
 
-  function trackLifting(left,right,now){
-    if(!clueFound||canOpened){liftGrip=null;return false;}
-    const tilt=left.y-right.y;
-    if(!liftGrip){
-      if(Math.abs(tilt)<.09)liftGrip={left,right,since:now,ready:false};
+  function foldedFingers(hand){
+    const wrist=hand[0];
+    const palm=pointDistance(wrist,hand[9]);
+    return [5,9,13,17].filter(base=>
+      pointDistance(hand[base+3],wrist)<pointDistance(hand[base+1],wrist)+.10*palm
+    ).length;
+  }
+
+  function trackOpening(hands,pinches,now){
+    if(!viewer||canOpened){liftGrip=null;return false;}
+    if(hands?.length!==2){
+      if(liftGrip&&now-liftGrip.lastSeen>180)liftGrip=null;
       return false;
     }
-    const leftMove=left.y-liftGrip.left.y;
-    const rightMove=right.y-liftGrip.right.y;
-    if(!liftGrip.ready){
-      if(pointDistance(left,liftGrip.left)>.045||pointDistance(right,liftGrip.right)>.045){
-        liftGrip=null;
-      }else if(now-liftGrip.since>280){
-        liftGrip.ready=true;
-        feedback('camera-status','Đã giữ khoen. Giữ một tay yên, kéo tay kia lên.');
-      }
+    const folded=hands.map(foldedFingers);
+    const fistIndex=folded[0]>=3&&folded[1]<3 ? 0 : folded[1]>=3&&folded[0]<3 ? 1 : -1;
+    const pulling=fistIndex===-1 ? null : pinches[1-fistIndex];
+    if(!pulling||pulling.amount>(liftGrip ? .55 : .43)){
+      if(liftGrip&&now-liftGrip.lastSeen>180)liftGrip=null;
       return false;
     }
-    if(Math.max(leftMove,rightMove)>.09 ||
-        Math.abs(left.x-liftGrip.left.x)>.12 || Math.abs(right.x-liftGrip.right.x)>.12){
-      liftGrip=null;
-      return false;
+    const center=hands[fistIndex][9];
+    const fist={x:1-center.x,y:center.y};
+    const gap=pointDistance(fist,pulling);
+    if(!liftGrip||now-liftGrip.lastSeen>180||pointDistance(fist,liftGrip.fist)>.12){
+      liftGrip={fist,pulling,gap,lastSeen:now};
+      return true;
     }
-    return (leftMove<-.065&&Math.abs(rightMove)<.065) ||
-      (rightMove<-.065&&Math.abs(leftMove)<.065);
+    liftGrip.lastSeen=now;
+    if(gap<liftGrip.gap){
+      liftGrip={fist,pulling,gap,lastSeen:now};
+      return true;
+    }
+    const pullTravel=pointDistance(pulling,liftGrip.pulling);
+    const fistTravel=pointDistance(fist,liftGrip.fist);
+    if(gap-liftGrip.gap>=.065&&pullTravel>fistTravel*.65)openCan();
+    return true;
   }
   function processHandFrame(){
     if(!cameraActive||!handLandmarker)return;
@@ -223,13 +234,14 @@ if(page==='challenge'){
         else clearPointer();
       }else{
         const limit=twoHand ? .58 : .44;
-        if(viewer&&first?.amount<limit&&second?.amount<limit){
+        if(trackOpening(lm,[first,second],now)){
+          grip=null;
+          twoHand=null;
+        }else if(viewer&&first?.amount<limit&&second?.amount<limit){
           const [left,right]=[first,second].sort((a,b)=>a.x-b.x);
           const dx=right.x-left.x,dy=right.y-left.y;
           const gap=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
-          if(trackLifting(left,right,now)){
-            openCan();
-          }else if(gap>.07){
+          if(gap>.07){
             if(twoHand){
               viewer.zoomByHand(clamp(gap/twoHand.gap,.9,1.1));
               const delta=angle-twoHand.angle;
@@ -240,8 +252,6 @@ if(page==='challenge'){
           }else twoHand=null;
           grip=null;
         }else{
-          if(liftGrip?.ready&&cameraActive)feedback('camera-status',cameraHint());
-          liftGrip=null;
           twoHand=null;
           if(viewer?.mode==='3d'&&first?.amount<(grip ? .42 : .27)){
             if(grip){
@@ -305,7 +315,6 @@ if(page==='challenge'){
     if(solved)return;
     if(clue==='tab'){
       clueFound=true;feedback('clue-feedback','Em đã thấy khoen kéo trên nắp. Hãy dựa vào chi tiết này để tự chọn Chai hay Lon.');$('verdict').hidden=false;
-      $('can-actions').hidden=false;
       updateCameraMode();
     }else{
       feedback('clue-feedback',clue==='body'?'Màu xanh và dáng thân chưa đủ để phân biệt. Em thử nhìn phần trên của vật chứng nhé!':'Đáy tròn có thể gặp ở nhiều đồ vật. Em thử nhìn phần trên nhé!',false);
@@ -319,16 +328,15 @@ if(page==='challenge'){
     $('investigate-stage').scrollIntoView({block:'start'});
   };
   function openCan(){
-    if(!viewer||!clueFound||canOpened)return;
+    if(!viewer||canOpened)return;
     canOpened=true;
+    liftGrip=null;
     grip=null;
     twoHand=null;
     viewer.openTab();
-    $('open-can').disabled=true;
     updateCameraMode();
     feedback('can-opening','Tách! Khoen bật lên, nước bắn ra và sủi bọt.');
   }
-  $('open-can').addEventListener('click',openCan);
   function submitVerdict(choice){
     if(!viewer||!clueFound)return;
     if(choice==='Chai'){
@@ -355,7 +363,7 @@ if(page==='challenge'){
   $('challenge-reset').onclick=()=>{
     stopCamera();
     viewer?.destroy();viewer=null;guess=null;clueFound=false;solved=false;
-    canOpened=false;$('can-actions').hidden=true;$('can-opening').hidden=true;$('open-can').disabled=false;
+    canOpened=false;$('can-opening').hidden=true;
     $('model-host').replaceChildren();delete $('model-host').dataset.view;
     $('blur-stage').hidden=false;$('investigate-stage').hidden=true;$('case-solved').hidden=true;$('challenge-next').hidden=true;$('ai-feedback').hidden=true;$('more-clue').hidden=true;$('clue-feedback').hidden=true;$('verdict').hidden=true;$('verdict-feedback').hidden=true;$('case-instruction').textContent='Nhìn ảnh mờ. Em đoán đây là chai hay lon?';
     document.querySelectorAll('[data-predict],[data-verdict]').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelector('[data-predict]').focus({preventScroll:true});bringIntoView($('blur-stage'));
