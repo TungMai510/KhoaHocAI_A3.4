@@ -43,7 +43,7 @@ if(page==='challenge'){
   let cameraActive=false,mediaStream=null,handLandmarker=null,rafId=0;
   let cameraRequest=0,cameraStarting=false,grip=null,twoHand=null,lastFrameAt=0;
   let pointerMode=false, signSince=null, signLatched=false, liftGrip=null;
-  let pointerPosition=null, hoverTarget=null, pointerArmed=false;
+  let pointerPosition=null, hoverTarget=null, pointerArmed=false, palmScrollY=null;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
@@ -63,6 +63,7 @@ if(page==='challenge'){
   }
 
   function clearPointer(){
+    palmScrollY=null;
     hoverTarget?.classList.remove('hand-hover');
     hoverTarget=null;
     pointerPosition=null;
@@ -92,9 +93,6 @@ if(page==='challenge'){
     cursor.hidden=false;
     cursor.style.left=pointerPosition.x+'px';
     cursor.style.top=pointerPosition.y+'px';
-    const edge=32;
-    if(pointerPosition.y<edge)window.scrollBy(0,-8);
-    else if(pointerPosition.y>innerHeight-edge)window.scrollBy(0,8);
     const target=document.elementFromPoint(pointerPosition.x,pointerPosition.y)
       ?.closest('[data-verdict], [data-clue], [data-hotspot], #challenge-next');
     if(target!==hoverTarget){
@@ -102,6 +100,29 @@ if(page==='challenge'){
       hoverTarget=target;
       hoverTarget?.classList.add('hand-hover');
     }
+  }
+
+  function isOpenPalm(hand){
+    const wrist=hand[0];
+    const palm=pointDistance(wrist,hand[9]);
+    if(palm<.018)return false;
+    const fingersOpen=[5,9,13,17].every(base=>
+      pointDistance(hand[base+3],wrist)>pointDistance(hand[base+1],wrist)+.15*palm
+    );
+    const thumbOut=pointDistance(hand[4],hand[5])>.52*palm &&
+      pointDistance(hand[4],hand[8])>.55*palm;
+    return fingersOpen&&thumbOut&&pointDistance(hand[8],hand[20])>.69*palm;
+  }
+
+  function scrollWithPalm(hand){
+    const previous=palmScrollY;
+    clearPointer();
+    const y=(hand[0].y+hand[5].y+hand[17].y)/3;
+    if(previous===null){palmScrollY=y;return;}
+    const movement=previous-y;
+    if(Math.abs(movement)<.004){palmScrollY=previous;return;}
+    palmScrollY=y;
+    window.scrollBy(0,clamp(movement*innerHeight*2,-72,72));
   }
 
   function updateCameraMode(){
@@ -234,8 +255,13 @@ if(page==='challenge'){
         grip=null;
         twoHand=null;
         liftGrip=null;
-        if(pointerMode&&pose!=='switch'&&lm?.length===1&&first)pointAt(lm[0][8],first);
-        else clearPointer();
+        if(pointerMode&&pose!=='switch'&&lm?.length===1&&first){
+          if(isOpenPalm(lm[0]))scrollWithPalm(lm[0]);
+          else{
+            palmScrollY=null;
+            pointAt(lm[0][8],first);
+          }
+        }else clearPointer();
       }else{
         const limit=twoHand ? .58 : .44;
         if(trackOpening(lm,[first,second],now)){
@@ -339,7 +365,6 @@ if(page==='challenge'){
     twoHand=null;
     viewer.openTab();
     updateCameraMode();
-    feedback('can-opening','Tách! Khoen bật lên, nước bắn ra và sủi bọt.');
   }
   function submitVerdict(choice){
     if(!viewer||!clueFound)return;
@@ -367,7 +392,7 @@ if(page==='challenge'){
   $('challenge-reset').onclick=()=>{
     stopCamera();
     viewer?.destroy();viewer=null;guess=null;clueFound=false;solved=false;
-    canOpened=false;$('can-opening').hidden=true;
+    canOpened=false;
     $('model-host').replaceChildren();delete $('model-host').dataset.view;
     $('blur-stage').hidden=false;$('investigate-stage').hidden=true;$('case-solved').hidden=true;$('challenge-next').hidden=true;$('ai-feedback').hidden=true;$('more-clue').hidden=true;$('clue-feedback').hidden=true;$('verdict').hidden=true;$('verdict-feedback').hidden=true;$('case-instruction').textContent='Nhìn ảnh mờ. Em đoán đây là chai hay lon?';
     document.querySelectorAll('[data-predict],[data-verdict]').forEach(b=>b.setAttribute('aria-pressed','false'));document.querySelector('[data-predict]').focus({preventScroll:true});bringIntoView($('blur-stage'));
