@@ -34,11 +34,17 @@
 </div>
 </div></div>
 <div id="investigate-stage" hidden>
-<h2 class="viewer-heading">Chạm vào chi tiết em muốn kiểm tra.</h2>
+<h2 class="viewer-heading">Xoay vật chứng và tìm manh mối</h2>
+<p>Em kéo hình để xoay. Bấm <strong>Chi tiết trên nắp</strong> để xem manh mối và mở hai ô <strong>Chai</strong>, <strong>Lon</strong>.</p>
 <div class="evidence-workspace">
 <aside class="evidence-camera" aria-labelledby="camera-title">
 <h3 id="camera-title">Điều khiển bằng tay</h3>
-<p id="camera-off-tip">Bật camera để thử xoay vật chứng bằng tay. Em cũng có thể dùng các nút bên dưới hình.</p>
+<p id="camera-off-tip">Bật camera nếu em muốn điều khiển bằng tay.</p>
+<ol>
+<li><strong>Xoay:</strong> Chụm ngón cái và ngón trỏ rồi kéo tay sang bên.</li>
+<li><strong>Chọn:</strong> Khi hai ô Chai và Lon hiện ra, giơ ngón trỏ và ngón giữa thành chữ V để bật chấm vàng. Dùng ngón trỏ đưa chấm tới ô em chọn, rồi giữ yên 1 giây.</li>
+</ol>
+<p>Em cũng có thể dùng chuột hoặc chạm vào các nút.</p>
 <div class="camera-actions">
 <button type="button" class="quiet-action" id="camera-toggle-btn" aria-expanded="false" aria-controls="camera-panel">Bật camera</button>
 <button type="button" class="quiet-action" id="camera-stop-btn" hidden>Tắt camera</button>
@@ -56,14 +62,13 @@
 <div id="model-host"></div>
 <div id="can-actions" class="camera-actions" hidden>
 <button type="button" class="btn" id="open-can">Bật nắp lon</button>
+<a href="#verdict-title" class="quiet-action">Đến ô chọn Chai hoặc Lon</a>
 </div>
 <p class="feedback" id="can-opening" role="status" hidden></p>
-</div>
-</div>
-
 <div class="feedback" id="clue-feedback" role="status" hidden></div>
 <div id="verdict" class="verdict" hidden>
-<h2>Em chốt lại: đây là gì?</h2>
+<h2 id="verdict-title" tabindex="-1">Em chọn Chai hay Lon?</h2>
+<p>Dựa vào chi tiết vừa xem, bấm vào một trong hai ô bên dưới.</p>
 <p id="answer-mode" hidden>Rê chấm vàng tới ô em chọn và giữ yên.</p>
 <div class="verdict-choices" id="answer-pad">
 <span id="answer-cursor" aria-hidden="true" hidden></span>
@@ -72,6 +77,8 @@
 </div>
 <progress id="answer-dwell" max="1" value="0" aria-label="Tiến độ chọn đáp án" hidden></progress>
 <div class="feedback" id="verdict-feedback" role="status" hidden></div>
+</div>
+</div>
 </div>
 
 </div>
