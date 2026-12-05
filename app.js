@@ -42,7 +42,7 @@ if(page==='challenge'){
   let guess=null,clueFound=false,solved=false,viewer=null,canOpened=false;
   let cameraActive=false,mediaStream=null,handLandmarker=null,rafId=0;
   let cameraRequest=0,cameraStarting=false,grip=null,twoHand=null,lastFrameAt=0;
-  let pointerMode=false, signSince=null, signLatched=false, liftGrip=null;
+  let pointerMode=false, signSince=null, signLatched=false, liftGrip=null, holdUntil=0;
   let pointerPosition=null, hoverTarget=null, pointerArmed=false, palmScrollY=null;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const pointDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -143,7 +143,8 @@ if(page==='challenge'){
   function stopCamera(msg=''){
     cameraRequest++;
     cameraStarting=false;cameraActive=false;grip=null;twoHand=null;lastFrameAt=0;
-    pointerMode=false;signSince=null;signLatched=false;liftGrip=null;
+    pointerMode=false;signSince=null;signLatched=false;liftGrip=null;holdUntil=0;
+    viewer?.setHandHold(false);
     if(rafId){cancelAnimationFrame(rafId);rafId=0;}
     clearPointer();
     updateCameraMode();
@@ -185,6 +186,13 @@ if(page==='challenge'){
     return [5,9,13,17].filter(base=>
       pointDistance(hand[base+3],wrist)<pointDistance(hand[base+1],wrist)+.10*palm
     ).length;
+  }
+
+  function isHoldingFist(hand){
+    const palm=pointDistance(hand[0],hand[9]);
+    return palm>.018 && foldedFingers(hand)>=3 &&
+      pointDistance(hand[8],hand[5])<.58*palm &&
+      pointDistance(hand[8],hand[0])<pointDistance(hand[6],hand[0])+.015*palm;
   }
 
   function trackOpening(hands,pinches,now){
@@ -255,6 +263,8 @@ if(page==='challenge'){
         grip=null;
         twoHand=null;
         liftGrip=null;
+        holdUntil=0;
+        viewer?.setHandHold(false);
         if(pointerMode&&pose!=='switch'&&lm?.length===1&&first){
           if(isOpenPalm(lm[0]))scrollWithPalm(lm[0]);
           else{
@@ -264,7 +274,11 @@ if(page==='challenge'){
         }else clearPointer();
       }else{
         const limit=twoHand ? .58 : .44;
-        if(trackOpening(lm,[first,second],now)){
+        if(lm?.some(isHoldingFist))holdUntil=now+160;
+        const openingGesture=trackOpening(lm,[first,second],now);
+        const hold=openingGesture||now<holdUntil;
+        viewer?.setHandHold(hold);
+        if(hold){
           grip=null;
           twoHand=null;
         }else if(viewer&&first?.amount<limit&&second?.amount<limit){

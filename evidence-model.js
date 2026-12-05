@@ -85,7 +85,7 @@
     const tools = host.querySelectorAll('[data-rotate]');
     let gl, program, buffer, ro, yaw = -.42, pitch = .28, roll = 0, zoom = 1, destroyed = false, pointer = null, mode = '2d';
     let vertices = [], faces = [], selectedClue = null;
-    let spinning = 0, opened = false, opening = 0;
+    let spinning = 0, opened = false, opening = 0, handHold = false;
     const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
     function choose(part) {
       if (destroyed) return;
@@ -223,7 +223,7 @@
       for(const f of faces){const [a,b,c]=[f.a,f.b,f.c].map(project),den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<.001)continue;const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/den,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/den,w=1-u-v;if(u>=0&&v>=0&&w>=0){const z=u*a[2]+v*b[2]+w*c[2];if(z>depth){depth=z;found=f.part;}}}
       return found;
     }
-    canvas.onpointerdown=ev=>{if(mode!=='3d')return;pointer={id:ev.pointerId,type:ev.pointerType,x:ev.clientX,y:ev.clientY,start:ev.clientX,vertical:ev.clientY,moved:false};try{canvas.setPointerCapture(ev.pointerId);}catch(_){}};
+    canvas.onpointerdown=ev=>{if(mode!=='3d'||handHold)return;pointer={id:ev.pointerId,type:ev.pointerType,x:ev.clientX,y:ev.clientY,start:ev.clientX,vertical:ev.clientY,moved:false};try{canvas.setPointerCapture(ev.pointerId);}catch(_){}};
     canvas.onpointermove=ev=>{
       if(!pointer||pointer.id!==ev.pointerId)return;
       const dx=ev.clientX-pointer.x,dy=ev.clientY-pointer.y;
@@ -242,7 +242,7 @@
     canvas.onpointercancel=()=>{pointer=null;};
     canvas.addEventListener('wheel',ev=>{if(mode!=='3d')return;ev.preventDefault();zoom=clamp(zoom+(ev.deltaY<0?.12:-.12),.8,1.75);render();},{passive:false});
     function spin(){
-      if(!gl || mode!=='3d')return;
+      if(!gl || mode!=='3d' || handHold)return;
       const start=performance.now(), from=yaw;
       cancelAnimationFrame(spinning);
       const move=now=>{
@@ -259,7 +259,6 @@
       opened=true;
       host.dataset.opened='true';
       cancelAnimationFrame(spinning);
-      if(gl&&mode==='3d')turn('lid');
       const splash=document.createElement('div');
       splash.className='can-splash';
       splash.setAttribute('aria-hidden','true');
@@ -310,6 +309,7 @@
       opening=requestAnimationFrame(move);
     }
     function turn(dir){
+      if(handHold)return;
       if(dir==='spin'){spin();return;}
       if(dir==='reset'){yaw=-.42;pitch=.28;roll=0;zoom=1;}
       if(dir==='lid'){yaw=-.22;pitch=.88;roll=0;zoom=1.35;}
@@ -329,6 +329,14 @@
     fallback.querySelector('img').onload=positionHotspots;
     host.dataset.yaw=yaw.toFixed(3);host.dataset.pitch=pitch.toFixed(3);host.dataset.zoom=zoom.toFixed(2);
     return {
+      setHandHold(active){
+        if(handHold===active)return;
+        handHold=active;
+        if(active){
+          cancelAnimationFrame(spinning);
+          pointer=null;
+        }
+      },
       rotateByHand(dx, dy){
         if (mode !== '3d' || destroyed) return;
         yaw += dx;
