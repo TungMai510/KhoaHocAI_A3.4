@@ -8,7 +8,7 @@
 <title>Bí ẩn sau ảnh mờ · Thám tử AI quanh em</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
-<script src="evidence-model.js?v=hand-pointer-v1" defer></script><script src="app.js?v=hand-pointer-v1" defer></script><link rel="stylesheet" href="azota-embed.css">
+<script src="evidence-model.js?v=hand-pointer-v1" defer></script><script src="app.js?v=hand-pointer-v2" defer></script><link rel="stylesheet" href="azota-embed.css">
 <script src="bai1-moodle.js?v=moodle-labels"></script><script src="azota-embed.js?v=tung-buoc"></script><link rel="stylesheet" href="bai1-hoc-lieu.css?v=hand-pointer-v1">
 <link rel="stylesheet" href="bai1-navigation.css">
 <script src="bai1-navigation.js" defer></script>
@@ -35,18 +35,19 @@
 </div></div>
 <div id="investigate-stage" hidden>
 <h2 class="viewer-heading">Xoay vật chứng và tìm manh mối</h2>
-<p>Em kéo hình để xoay. Bấm <strong>Chi tiết trên nắp</strong> để xem manh mối và mở hai ô <strong>Chai</strong>, <strong>Lon</strong>.</p>
+<p>Em kéo hình để xoay. Bấm <strong>Chi tiết trên nắp</strong> để xem manh mối. Em có thể chọn <strong>Chai</strong> hoặc <strong>Lon</strong> bất cứ lúc nào.</p>
 <div class="evidence-workspace">
 <aside class="evidence-camera" aria-labelledby="camera-title">
 <h3 id="camera-title">Điều khiển bằng tay</h3>
 <p id="camera-off-tip">Bật camera nếu em muốn điều khiển bằng tay.</p>
 <ol>
 <li><strong>Xoay:</strong> Chụm ngón cái và ngón trỏ rồi kéo tay sang bên.</li>
-<li><strong>Chọn:</strong> Khi hai ô Chai và Lon hiện ra, giơ ngón trỏ và ngón giữa thành chữ V để bật chấm vàng. Dùng ngón trỏ đưa chấm tới ô em chọn, rồi giữ yên 1 giây.</li>
+<li><strong>Chọn:</strong> Giơ một tay, tách ngón trỏ và ngón giữa thành chữ V cho đến khi vào chế độ chọn. Em cũng có thể bấm nút Dùng tay chọn đáp án. Dùng ngón trỏ đưa chấm tới ô em chọn, rồi giữ yên 1 giây.</li>
 </ol>
 <p>Em cũng có thể dùng chuột hoặc chạm vào các nút.</p>
 <div class="camera-actions">
 <button type="button" class="quiet-action" id="camera-toggle-btn" aria-expanded="false" aria-controls="camera-panel">Bật camera</button>
+<button type="button" class="quiet-action" id="camera-mode-btn" disabled>Dùng tay chọn đáp án</button>
 <button type="button" class="quiet-action" id="camera-stop-btn" hidden>Tắt camera</button>
 </div>
 <div id="camera-panel" class="camera-panel" hidden>
@@ -61,14 +62,14 @@
 <div class="evidence-object">
 <div id="model-host"></div>
 <div id="can-actions" class="camera-actions" hidden>
-<button type="button" class="btn" id="open-can">Bật nắp lon</button>
+<button type="button" class="btn" id="open-can">Bật khoen</button>
 <a href="#verdict-title" class="quiet-action">Đến ô chọn Chai hoặc Lon</a>
 </div>
 <p class="feedback" id="can-opening" role="status" hidden></p>
 <div class="feedback" id="clue-feedback" role="status" hidden></div>
 <div id="verdict" class="verdict" hidden>
 <h2 id="verdict-title" tabindex="-1">Em chọn Chai hay Lon?</h2>
-<p>Dựa vào chi tiết vừa xem, bấm vào một trong hai ô bên dưới.</p>
+<p>Em chọn thử rồi có thể đổi ý sau khi xem thêm chi tiết.</p>
 <p id="answer-mode" hidden>Rê chấm vàng tới ô em chọn và giữ yên.</p>
 <div class="verdict-choices" id="answer-pad">
 <span id="answer-cursor" aria-hidden="true" hidden></span>
