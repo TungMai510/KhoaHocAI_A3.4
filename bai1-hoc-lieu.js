@@ -149,8 +149,8 @@
       instruction.hidden = !moodle || !flow.diaryCopied;
       instruction.textContent = flow.diaryOpened ? 'Nộp xong, em quay lại đây để vào quầy của Sóc.' : 'Dán nhật ký vào bài nộp trên Moodle rồi quay lại đây.';
       next.hidden = Boolean(moodle && !flow.diaryOpened);
-      next.textContent = 'Vào quầy của Sóc';
-      next.href = moodle ? moodle.url('/mod/scorm/view.php?id=66') : 'quay-mon-ngon/index.html?flow=lesson1';
+      next.textContent = moodle ? 'Vào quầy của Sóc' : 'Sang mục 03 · Bí ẩn sau ảnh mờ';
+      next.href = moodle ? moodle.url('/mod/scorm/view.php?id=66') : 'hl2_mo_phong.html';
       next.target = '_top';
     }
     get('shared-device').hidden = !fields.some(field => field.matches('textarea,input') && field.value) &&
