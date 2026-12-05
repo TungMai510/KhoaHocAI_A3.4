@@ -58,7 +58,7 @@ window.PHONG_Y_TUONG_DATA = Object.freeze({
 
   /* Lời giao việc (động từ hoặc câu hỏi) và dòng "Vì sao?" của từng cảnh. */
   scenes: {
-    intro: { lead: 'Máy giống một bạn mới: phải cho xem ví dụ mới biết làm. Ý tưởng của em có 3 miếng ghép.', goal: 'Em sẽ ghép 2 ý tưởng của riêng em.' },
+    intro: { lead: 'Ở Bài 2, em đã dạy Mít bằng ảnh. Máy cần xem ví dụ mới biết làm. Ý tưởng của em có 3 miếng ghép.', goal: 'Em sẽ ghép 2 ý tưởng của riêng em.' },
     a1: { task: 'Câu nào nói rõ ai gặp khó, khó ở đâu?', why: 'Biết ai gặp khó thì mới giúp đúng.' },
     /* term: lần đầu (và duy nhất) giới thiệu từ "dữ liệu". */
     a2: { task: 'Chạm những thứ nên cho máy xem để học.', term: 'Những thứ cho máy xem gọi là dữ liệu.', why: 'Máy học từ ví dụ.' },
