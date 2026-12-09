@@ -55,7 +55,7 @@ Họ tên học sinh: …………………… · Ngày: …/…/2026 · Bộ d�
 1. **Căn cứ chương trình giáo dục phổ thông:**
    - Bộ Giáo dục và Đào tạo. (2026). *Khung nội dung giáo dục trí tuệ nhân tạo cho học sinh phổ thông* (Ban hành kèm theo Quyết định số 2422/QĐ-BGDĐT và hướng dẫn triển khai tại Công văn số 5588/BGDĐT-GDPT). Phần Lớp 4 – Chủ đề C5 (*Làm quen với công cụ trải nghiệm học máy*), tr. 22–23 (`4.C5.MR1`, `4.C5.MR2`).
 2. **Căn cứ sư phạm về dạy học máy ở tiểu học và thiết kế học liệu số:**
-   - International Society for Technology in Education [ISTE]. (2020). *Hands-on AI projects for the classroom: A guide for elementary teachers* (Project 2: *What AI does well and does not do as well*, pp. 20–28). https://iste.org/ai
+   - International Society for Technology in Education [ISTE]. (2020). *Hands-on AI projects for the classroom: A guide for elementary teachers* (Project 2: *Training Data and Machine Learning*, và tham khảo giới hạn của AI ở Project 1: *What AI Does Well and Does Not Do as Well*). https://iste.org/ai
    - Google Creative Lab & Phillips, K. (2019). *Teachable Machine 2.0: A fast, easy way to create machine learning models for your sites, no coding required*. Google. https://teachablemachine.withgoogle.com/
    - Code.org. (2019). *AI for Oceans – Teacher lesson plan*. https://code.org/oceans
    - Biggs, J. (1996). Enhancing teaching through constructive alignment. *Higher Education*, *32*(3), 347–364. (Cơ sở đối chiếu YCCĐ – hoạt động thực hành 4 bước – đánh giá theo thao tác và giải thích, không chấm điểm học sinh theo tỷ lệ máy đoán đúng).

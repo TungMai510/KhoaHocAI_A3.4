@@ -37,18 +37,12 @@
 
   <header>
     <a class="brand" href="./" aria-label="Vườn học của Mít, trang đầu">
-      <svg width="36" height="36" viewBox="0 0 38 38" aria-hidden="true">
-        <path d="M19 8V3" stroke="currentColor" stroke-width="3"/>
-        <circle cx="19" cy="3" r="3" fill="#f6be43"/>
-        <rect x="3" y="9" width="32" height="25" rx="8" fill="#f6be43"/>
-        <rect x="8" y="14" width="22" height="14" rx="5" fill="#223550"/>
-        <circle cx="14" cy="20" r="2" fill="white"/>
-        <circle cx="24" cy="20" r="2" fill="white"/>
-      </svg>
+      <img class="brand-soc" src="assets/soc-tham-tu.png" width="36" height="36" alt="">
       <span>Vườn học của Mít</span>
     </a>
     <div class="header-actions">
-      <a class="guide-link" href="huong-dan.html" target="_blank" rel="noopener" aria-label="Thẻ 4 bước và hướng dẫn giáo viên">Thẻ 4 bước</a>
+      <button type="button" id="replay-story" class="story-link" aria-label="Xem lại câu chuyện của Sóc và Mít">Câu chuyện</button>
+      <a class="guide-link" href="huong-dan.html" target="_blank" rel="noopener">Thẻ 4 bước</a>
       <a class="course-link" href="../khoa_hoc.html">← Mục lục</a>
     </div>
   </header>
@@ -104,10 +98,14 @@
             </div>
           </div>
 
-          <div class="robot-speech">
-            <span class="speaker">Mít</span>
-            <p id="speech" aria-live="polite">Chào bạn! Chọn một kho ảnh hoặc tự đặt tên nhé!</p>
-            <button type="button" id="speak-btn" class="speak-btn" aria-pressed="false" aria-label="Nghe Mít nói tiếng Việt" title="Nghe Mít nói tiếng Việt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+          <div class="robot-speech" data-speaker="mit">
+            <button type="button" id="speaker-portrait-btn" class="speaker-badge" title="Xem lại câu chuyện Sóc và Mít" aria-label="Xem lại đối thoại Sóc và Mít">
+              <img class="speaker-avatar" src="assets/soc-cutout.png" width="60" height="54" alt="Sóc thám tử">
+              <img class="speaker-mit-icon" src="assets/mit-cutout.png" width="54" height="54" alt="Robot Mít">
+              <span class="speaker" id="speaker-name">Mít</span>
+            </button>
+            <p id="speech" aria-live="polite">Chào bạn! Mình là Mít, chọn kho ảnh mẫu nhé!</p>
+            <button type="button" id="speak-btn" class="speak-btn" aria-pressed="false" aria-label="Nghe hướng dẫn tiếng Việt" title="Nghe hướng dẫn tiếng Việt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
           </div>
           <p id="motion-status" class="sr-only" role="status"></p>
         </div>
@@ -125,6 +123,46 @@
     <a href="huong-dan.html" target="_blank" rel="noopener">Thẻ 4 bước</a> ·
     <a href="samples/credits.html" target="_blank" rel="noopener">Nguồn ảnh</a>
   </footer>
+
+  <!-- Lớp làm tối mờ xung quanh và khoanh vùng Spotlight khi đối thoại 2D -->
+  <div id="vn-backdrop" class="vn-backdrop" hidden></div>
+  <div id="vn-spot-clickcatch" class="vn-spot-clickcatch" hidden></div>
+  <div id="vn-spot-ring" class="vn-spot-ring" aria-hidden="true" hidden>
+    <span class="vn-spot-badge">Ảnh cần kiểm tra</span>
+  </div>
+  <svg id="vn-connector" class="vn-connector" aria-hidden="true" hidden>
+    <path id="vn-connector-path" d="" fill="none" stroke="#ffd45a" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>
+    <circle id="vn-connector-dot-top" cx="0" cy="0" r="6" fill="#ffd45a" stroke="#1e4d38" stroke-width="2.5"/>
+    <circle id="vn-connector-dot-bot" cx="0" cy="0" r="6" fill="#ffd45a" stroke="#1e4d38" stroke-width="2.5"/>
+  </svg>
+
+  <!-- Khung đối thoại kiểu game 2D (Sóc thám tử & Robot Mít) -->
+  <aside id="vn-stage" class="vn-stage" data-active="mit" data-mood="confused" aria-label="Đối thoại của Sóc và Mít" hidden>
+    <div class="vn-cast" aria-hidden="true">
+      <div class="vn-char vn-char-soc">
+        <img src="assets/soc-cutout.png" width="380" height="341" alt="">
+      </div>
+      <div class="vn-char vn-char-mit">
+        <img class="mit-pose mit-pose-happy" src="assets/mit-cutout.png" width="361" height="380" alt="">
+        <img class="mit-pose mit-pose-confused" src="assets/mit-confused.png" width="380" height="337" alt="">
+        <img class="mit-pose mit-pose-proud" src="assets/mit-proud.png" width="380" height="314" alt="">
+        <span class="mit-q-mark" aria-hidden="true">?</span>
+      </div>
+    </div>
+
+    <div class="vn-box" role="region" aria-live="polite">
+      <div class="vn-top">
+        <span id="vn-speaker" class="vn-nameplate">Robot Mít</span>
+        <span id="vn-progress" class="vn-progress">1 / 3</span>
+      </div>
+      <p id="vn-text" class="vn-text"></p>
+      <div id="vn-quiz" class="vn-quiz" hidden></div>
+      <div class="vn-actions">
+        <button type="button" id="vn-skip" class="vn-skip">Bỏ qua</button>
+        <button type="button" id="vn-next" class="vn-next">Tiếp theo →</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- Quiz 3 câu (Progressive 1 câu / màn hình) -->
   <dialog id="quiz-dialog" class="modal-dialog" aria-labelledby="quiz-title">

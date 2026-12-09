@@ -69,6 +69,12 @@
     shutter: () => {
       tone(880, 0, 0.035, 'square', 0.05, 420);
       tone(1240, 0.03, 0.04, 'triangle', 0.05, 620);
+    },
+    blipSoc: () => tone(340 + Math.random() * 65, 0, 0.042, 'triangle', 0.032),
+    blipMit: () => tone(560 + Math.random() * 120, 0, 0.038, 'sine', 0.026),
+    vnNext: () => {
+      tone(494, 0, 0.055, 'sine', 0.045);
+      tone(659, 0.045, 0.07, 'sine', 0.045);
     }
   };
 

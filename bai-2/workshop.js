@@ -263,12 +263,414 @@ function speakVietnamese(text, voiceKey = state.lastVoiceKey) {
   speakViaViTTS(text);
 }
 
-function say(s, voiceKey = null) {
+let speechPopTimer = null;
+let speechBlipTimer = null;
+
+function say(s, voiceKey = null, who = 'soc') {
   const el = $('#speech');
   if (el) el.textContent = s;
+  const bar = $('.robot-speech');
+  if (bar) {
+    bar.dataset.speaker = who === 'mit' ? 'mit' : 'soc';
+    bar.classList.remove('is-talking');
+    void bar.offsetWidth;
+    bar.classList.add('is-talking');
+    clearTimeout(speechPopTimer);
+    speechPopTimer = setTimeout(() => bar.classList.remove('is-talking'), 380);
+  }
+  const nameEl = $('#speaker-name');
+  if (nameEl) nameEl.textContent = who === 'mit' ? 'Mít' : 'Sóc';
   if (voiceKey !== undefined) state.lastVoiceKey = voiceKey;
-  if (state.speechEnabled) speakVietnamese(s, voiceKey);
+  if (state.speechEnabled) {
+    speakVietnamese(s, voiceKey);
+  } else if (!VNDialog.isOpen()) {
+    const blipPreset = who === 'mit' ? 'blipMit' : 'blipSoc';
+    window.MitSound?.play(blipPreset);
+    clearTimeout(speechBlipTimer);
+    speechBlipTimer = setTimeout(() => window.MitSound?.play(blipPreset), 85);
+  }
 }
+
+const VN_INTRO_KEY = 'ai4.bai2.vnIntroSeen';
+
+const VNDialog = (() => {
+  const stage = $('#vn-stage');
+  const backdrop = $('#vn-backdrop');
+  const spotCatch = $('#vn-spot-clickcatch');
+  const spotRing = $('#vn-spot-ring');
+  const connectorSvg = $('#vn-connector');
+  const connectorPath = $('#vn-connector-path');
+  const dotTop = $('#vn-connector-dot-top');
+  const dotBot = $('#vn-connector-dot-bot');
+  const speakerEl = $('#vn-speaker');
+  const progressEl = $('#vn-progress');
+  const textEl = $('#vn-text');
+  const quizBox = $('#vn-quiz');
+  const actionsEl = stage ? $('.vn-actions', stage) : null;
+  const nextBtn = $('#vn-next');
+  const skipBtn = $('#vn-skip');
+
+  let lines = [];
+  let idx = 0;
+  let charPos = 0;
+  let typeTimer = null;
+  let typing = false;
+  let activeScene = null;
+  let spotlightMode = false;
+  let outsideMeta = { predName: '', outsideLabel: '' };
+  let rafId = null;
+
+  const prefersReduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  function markIntroSeen() {
+    try {
+      sessionStorage.setItem(VN_INTRO_KEY, '1');
+    } catch { }
+  }
+
+  function clearTyping() {
+    clearInterval(typeTimer);
+    typeTimer = null;
+    typing = false;
+    stage?.classList.remove('is-typing');
+  }
+
+  function syncExtraAction() {
+    const oldXrayBtn = $('#vn-open-xray');
+    if (oldXrayBtn) oldXrayBtn.remove();
+    const line = lines[idx];
+    if (!actionsEl || !line?.isOutsideQuiz || state.outsideQuizChoice !== 'two-only') return;
+    if (!state.result?.nearest?.length) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'vn-open-xray';
+    btn.className = 'vn-extra-btn';
+    btn.textContent = 'Xem 3 ảnh giống nhất';
+    btn.onclick = () => {
+      close('action');
+      state.xrayOpen = true;
+      renderArena();
+      $('#xray-more')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    actionsEl.insertBefore(btn, skipBtn);
+  }
+
+  function positionSpotlight() {
+    if (!spotlightMode || !stage || stage.hidden) return;
+    const card = $('.prediction-card');
+    const vnBox = $('.vn-box', stage);
+    if (!card || !vnBox || !spotRing || !connectorSvg || !connectorPath) return;
+
+    const r = card.getBoundingClientRect();
+    const b = vnBox.getBoundingClientRect();
+    const pad = 8;
+    const left = Math.max(6, r.left - pad);
+    const top = Math.max(6, r.top - pad);
+    const width = Math.min(window.innerWidth - 12, r.width + pad * 2);
+    const height = r.height + pad * 2;
+
+    spotRing.style.left = `${left}px`;
+    spotRing.style.top = `${top}px`;
+    spotRing.style.width = `${width}px`;
+    spotRing.style.height = `${height}px`;
+
+    const x1 = left + width / 2;
+    const y1 = top + height;
+    const x2 = b.left + b.width / 2;
+    const y2 = Math.max(y1 + 14, b.top);
+    const cy1 = y1 + (y2 - y1) * 0.52;
+    const cy2 = y1 + (y2 - y1) * 0.48;
+
+    connectorPath.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${cy1.toFixed(1)}, ${x2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    dotTop?.setAttribute('cx', x1.toFixed(1));
+    dotTop?.setAttribute('cy', y1.toFixed(1));
+    dotBot?.setAttribute('cx', x2.toFixed(1));
+    dotBot?.setAttribute('cy', y2.toFixed(1));
+  }
+
+  function scheduleSpotlightPosition() {
+    if (!spotlightMode) return;
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(positionSpotlight);
+  }
+
+  function renderQuizSlot() {
+    if (!quizBox) return;
+    const line = lines[idx];
+    if (!line?.isOutsideQuiz) {
+      quizBox.hidden = true;
+      quizBox.innerHTML = '';
+      syncExtraAction();
+      scheduleSpotlightPosition();
+      return;
+    }
+
+    const label = outsideMeta.outsideLabel || 'ảnh lạ';
+    const choice = state.outsideQuizChoice;
+    const fbHtml =
+      choice === 'two-only'
+        ? `<p id="outside-quiz-fb" class="ok" role="status">Chính xác! Mít chỉ chọn trong 2 nhóm em dạy, nên mình luôn cần kiểm tra lại.</p>`
+        : choice === 'all-know'
+          ? `<p id="outside-quiz-fb" class="warn" role="status">Chưa phải. Mít chưa học nhóm ${esc(label)}, nên vẫn đoán 1 trong 2 nhóm đã học. Em chọn lại nhé.</p>`
+          : '';
+
+    quizBox.innerHTML =
+      `<div class="vn-quiz-choices">` +
+      `<button type="button" data-outside-ans="two-only" aria-pressed="${choice === 'two-only'}">Vì Mít chỉ học 2 nhóm em dạy, chưa học ${esc(label)}</button>` +
+      `<button type="button" data-outside-ans="all-know" aria-pressed="${choice === 'all-know'}">Vì Mít biết mọi vật nhưng nhìn nhầm</button>` +
+      `</div>` +
+      fbHtml;
+    quizBox.hidden = false;
+
+    quizBox.querySelectorAll('[data-outside-ans]').forEach(btn => {
+      btn.onclick = () => {
+        state.outsideQuizChoice = btn.dataset.outsideAns;
+        const ok = state.outsideQuizChoice === 'two-only';
+        window.MitSound?.play(ok ? 'happy' : 'oops');
+        if (ok) {
+          if (stage) stage.dataset.mood = 'proud';
+          say('Chính xác! Mít chỉ chọn trong 2 nhóm bạn dạy, nên mình luôn cần kiểm tra lại.', null, 'soc');
+          pose('happy');
+        } else {
+          if (stage) stage.dataset.mood = 'confused';
+          say(`Chưa phải đâu. Mít chưa học nhóm ${label}, nên vẫn đoán 1 trong 2 nhóm đã học.`, null, 'soc');
+          pose('think');
+        }
+        renderArena();
+        renderQuizSlot();
+      };
+    });
+
+    syncExtraAction();
+    scheduleSpotlightPosition();
+  }
+
+  function finishLine() {
+    const line = lines[idx];
+    clearTyping();
+    if (!line || !textEl) return;
+    charPos = line.text.length;
+    textEl.textContent = line.text;
+    if (nextBtn) {
+      nextBtn.textContent = idx === lines.length - 1 ? line.cta || 'Bắt đầu ngay!' : 'Tiếp theo →';
+    }
+    renderQuizSlot();
+    scheduleSpotlightPosition();
+  }
+
+  function showLine(nextIdx) {
+    if (!stage || !lines.length) return;
+    idx = nextIdx;
+    const line = lines[idx];
+    clearTyping();
+    stage.dataset.active = line.who === 'mit' ? 'mit' : 'soc';
+    stage.dataset.mood =
+      line.isOutsideQuiz && state.outsideQuizChoice === 'two-only'
+        ? 'proud'
+        : line.mood || 'happy';
+    if (speakerEl) speakerEl.textContent = line.who === 'mit' ? 'Robot Mít' : 'Sóc thám tử';
+    if (progressEl) progressEl.textContent = `${idx + 1} / ${lines.length}`;
+    if (nextBtn) {
+      nextBtn.textContent = idx === lines.length - 1 ? line.cta || 'Bắt đầu ngay!' : 'Tiếp theo →';
+    }
+
+    if (line.isOutsideQuiz) {
+      renderQuizSlot();
+    } else if (quizBox) {
+      quizBox.hidden = true;
+      quizBox.innerHTML = '';
+      syncExtraAction();
+    }
+
+    if (prefersReduced()) {
+      finishLine();
+      return;
+    }
+
+    charPos = 0;
+    let nonSpaceCount = 0;
+    if (textEl) textEl.textContent = '';
+    typing = true;
+    stage.classList.add('is-typing');
+    const blip = line.who === 'mit' ? 'blipMit' : 'blipSoc';
+    typeTimer = setInterval(() => {
+      charPos += 1;
+      const slice = line.text.slice(0, charPos);
+      if (textEl) textEl.textContent = slice;
+      const ch = line.text[charPos - 1];
+      if (ch && ch.trim()) {
+        if (nonSpaceCount % 3 === 0) window.MitSound?.play(blip);
+        nonSpaceCount += 1;
+      }
+      if (charPos >= line.text.length) finishLine();
+    }, 24);
+    scheduleSpotlightPosition();
+  }
+
+  function close(reason = 'done') {
+    if (!stage || stage.hidden) return;
+    const closedScene = activeScene;
+    clearTyping();
+    cancelAnimationFrame(rafId);
+    stage.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+    if (spotCatch) spotCatch.hidden = true;
+    if (spotRing) spotRing.hidden = true;
+    if (connectorSvg) connectorSvg.setAttribute('hidden', '');
+    if (quizBox) {
+      quizBox.hidden = true;
+      quizBox.innerHTML = '';
+    }
+    $('#vn-open-xray')?.remove();
+    document.body.classList.remove('vn-spotlight-open');
+    spotlightMode = false;
+    activeScene = null;
+    if (closedScene === 'intro') markIntroSeen();
+    if (reason === 'outside-done') {
+      $('.outside-mini-bar')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function open(scene, payload = {}) {
+    if (!stage) return;
+    spotlightMode = false;
+    if (scene === 'intro') {
+      lines = [
+        {
+          who: 'mit',
+          mood: 'confused',
+          text: 'Sóc ơi, mấy bông hoa nhìn na ná nhau quá! Mít chưa biết cách phân biệt ảnh đâu!'
+        },
+        {
+          who: 'soc',
+          mood: 'confused',
+          text: 'Đừng lo Mít ơi! Có bạn lớp 4 ở đây rồi. Em giúp Sóc dạy Mít 4 bước học ảnh hôm nay nhé!'
+        },
+        {
+          who: 'soc',
+          mood: 'happy',
+          text: 'Bước 1: Em chọn kho Hoa vườn hoặc tự đặt tên 2 nhóm, rồi bấm Xếp ảnh nào nhé!',
+          cta: 'Bắt đầu dạy Mít!'
+        }
+      ];
+    } else if (scene === 'outside') {
+      const predName = payload.predName || 'nhóm đã học';
+      const outsideLabel = payload.outsideLabel || 'ảnh lạ';
+      outsideMeta = { predName, outsideLabel };
+      spotlightMode = !!$('.prediction-card');
+      lines = [
+        {
+          who: 'mit',
+          mood: 'confused',
+          text: `Ơ... Mình đoán ảnh này là ${predName}, nhưng nhìn hơi khác với ảnh mẫu thì phải!`
+        },
+        {
+          who: 'soc',
+          mood: 'confused',
+          isOutsideQuiz: true,
+          text: `Ảnh này là ${outsideLabel}, không phải ${predName}. Vì sao Mít không gọi đúng tên ${outsideLabel}?`,
+          cta: 'Thử ảnh khác'
+        }
+      ];
+    } else if (scene === 'round2') {
+      lines = [
+        {
+          who: 'mit',
+          mood: 'proud',
+          text: 'Cảm ơn bạn nhé! Mình đã biết phân biệt 2 nhóm đầu tiên rồi!'
+        },
+        {
+          who: 'soc',
+          mood: 'happy',
+          text: 'Giỏi lắm! Sang Lượt 2, em hãy chọn một bộ ảnh mới hoàn toàn khác và tự dạy Mít lại đủ 4 bước nhé!',
+          cta: 'Chọn bộ ảnh mới!'
+        }
+      ];
+    } else {
+      return;
+    }
+
+    activeScene = scene;
+    stage.hidden = false;
+
+    if (spotlightMode) {
+      if (backdrop) backdrop.hidden = true;
+      document.body.classList.add('vn-spotlight-open');
+      const card = $('.prediction-card');
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const desiredTop = window.innerWidth <= 720 ? 28 : 76;
+        const nextScroll = Math.max(0, window.scrollY + rect.top - desiredTop);
+        window.scrollTo({ top: nextScroll, behavior: 'instant' });
+      }
+      if (spotCatch) spotCatch.hidden = false;
+      if (spotRing) spotRing.hidden = false;
+      if (connectorSvg) connectorSvg.removeAttribute('hidden');
+    } else {
+      document.body.classList.remove('vn-spotlight-open');
+      if (spotCatch) spotCatch.hidden = true;
+      if (spotRing) spotRing.hidden = true;
+      if (connectorSvg) connectorSvg.setAttribute('hidden', '');
+      if (backdrop) backdrop.hidden = false;
+    }
+
+    const startIdx = payload.startAtQuiz && lines.length > 1 ? 1 : 0;
+    showLine(startIdx);
+    if (spotlightMode) {
+      positionSpotlight();
+      setTimeout(positionSpotlight, 60);
+    }
+  }
+
+  function advance() {
+    if (!stage || stage.hidden) return;
+    if (typing) {
+      finishLine();
+      return;
+    }
+    window.MitSound?.play('vnNext');
+    if (idx < lines.length - 1) {
+      showLine(idx + 1);
+    } else {
+      close(activeScene === 'outside' ? 'outside-done' : 'done');
+    }
+  }
+
+  textEl?.addEventListener('click', () => {
+    if (typing) finishLine();
+  });
+  nextBtn?.addEventListener('click', advance);
+  skipBtn?.addEventListener('click', () => close('skip'));
+  backdrop?.addEventListener('click', () => close('backdrop'));
+  spotCatch?.addEventListener('click', () => close('backdrop'));
+  window.addEventListener('resize', scheduleSpotlightPosition);
+  window.addEventListener('scroll', scheduleSpotlightPosition, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (!stage || stage.hidden) return;
+    if (document.querySelector('dialog[open]')) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close('esc');
+    } else if (e.key === 'Enter' || (e.key === ' ' && tag !== 'BUTTON')) {
+      e.preventDefault();
+      advance();
+    }
+  });
+
+  return {
+    open,
+    close,
+    isOpen: () => !!stage && !stage.hidden,
+    maybeOpenIntro: () => {
+      try {
+        if (sessionStorage.getItem(VN_INTRO_KEY)) return;
+      } catch { }
+      open('intro');
+    }
+  };
+})();
 
 function pose(p) {
   window.dispatchEvent(new CustomEvent('mitPose', { detail: p }));
@@ -640,6 +1042,7 @@ function attachTilePointerDrag(tile, { getEntry, getTargets, onTap, onHoverChang
 
 function selectDataset(id) {
   if (state.busy) return;
+  VNDialog.close('action');
   if (id === 'custom') {
     state.datasetId = 'custom';
     state.names = ['', ''];
@@ -978,18 +1381,10 @@ function renderArena() {
 
   const checkBlockHtml = r
     ? r.isOutside
-      ? `<div class="outside-check-card">` +
-        `<div class="outside-note">Ảnh này là <b>${esc(outsideLabel)}</b>, không phải <b>${esc(state.names[r.cls])}</b>.</div>` +
-        `<p class="outside-q"><strong>Vì sao Mít không gọi đúng tên <b>${esc(outsideLabel)}</b>?</strong></p>` +
-        `<div class="outside-choices">` +
-        `<button type="button" data-outside-ans="two-only" aria-pressed="${state.outsideQuizChoice === 'two-only'}">Vì Mít chỉ học 2 nhóm em dạy, chưa học ${esc(outsideLabel)}</button>` +
-        `<button type="button" data-outside-ans="all-know" aria-pressed="${state.outsideQuizChoice === 'all-know'}">Vì Mít biết mọi vật nhưng nhìn nhầm</button>` +
-        `</div>` +
-        (state.outsideQuizChoice === 'two-only'
-          ? `<p id="outside-quiz-fb" class="outside-fb ok" role="status">✓ Chính xác! Mít chỉ chọn trong các nhóm đã học. Vì vậy em luôn cần kiểm tra lại.</p>`
-          : state.outsideQuizChoice === 'all-know'
-            ? `<p id="outside-quiz-fb" class="outside-fb warn" role="status">Chưa phải. Mít chưa học nhóm ${esc(outsideLabel)}, nên vẫn chọn 1 trong 2 nhóm đã học. Em chọn lại nhé.</p>`
-            : '') +
+      ? `<div class="outside-mini-bar soc-guide-row">` +
+        `<img class="soc-mini-avatar" src="assets/soc-tham-tu.png" width="36" height="36" alt="Sóc thám tử">` +
+        `<span class="outside-mini-text">${state.outsideQuizChoice === 'two-only' ? `<strong>Đã hiểu:</strong> Mít chỉ học 2 nhóm em dạy, chưa học <b>${esc(outsideLabel)}</b>.` : `<strong>Sóc nhắc:</strong> Ảnh này là <b>${esc(outsideLabel)}</b>, ngoài 2 nhóm em dạy.`}</span>` +
+        `<button type="button" id="reopen-outside-vn" class="mini-pill">${state.outsideQuizChoice === 'two-only' ? 'Xem lại' : 'Hỏi Sóc'}</button>` +
         `</div>`
       : `<div class="feedback-buttons"><button type="button" data-feedback="yes" aria-pressed="${state.feedback === 'yes'}">Đúng rồi</button><button type="button" data-feedback="no" aria-pressed="${state.feedback === 'no'}">Chưa đúng</button></div>` +
         (state.feedback === 'no' ? '<button type="button" id="improve" class="text-button">Thêm ảnh, dạy lại →</button>' : '')
@@ -1108,22 +1503,14 @@ function renderArena() {
         window.dispatchEvent(new CustomEvent('mitFeedback', { detail: state.feedback }));
       })
   );
-  arena.querySelectorAll('[data-outside-ans]').forEach(
-    b =>
-      (b.onclick = () => {
-        state.outsideQuizChoice = b.dataset.outsideAns;
-        const isCorrect = state.outsideQuizChoice === 'two-only';
-        window.MitSound?.play(isCorrect ? 'happy' : 'oops');
-        render();
-        if (isCorrect) {
-          say('Đúng rồi! Mình chỉ chọn trong 2 nhóm bạn dạy, nên bạn luôn cần kiểm tra lại.', null);
-          pose('happy');
-        } else {
-          say(`Mình chưa học nhóm ${outsideLabel}, nên vẫn đoán 1 trong 2 nhóm đã học.`, null);
-          pose('think');
-        }
-      })
-  );
+  $('#reopen-outside-vn')?.addEventListener('click', () => {
+    if (!r) return;
+    VNDialog.open('outside', {
+      predName: state.names[r.cls],
+      outsideLabel,
+      startAtQuiz: true
+    });
+  });
   $('#improve')?.addEventListener('click', () => go(1));
   $('#open-quiz').onclick = openQuiz;
   $('#start-round2').onclick = startRound2;
@@ -1156,6 +1543,7 @@ function render() {
 
 function go(step) {
   if (state.busy) return;
+  VNDialog.close('action');
   if (step === state.step) return;
   if (step > 0 && !validNames()) {
     if (state.round === 'q4' && matchesRound1Pair(state.names[0], state.names[1])) {
@@ -1198,14 +1586,14 @@ function go(step) {
     'trained'
   ];
   const stepMsgs = [
-    'Chào bạn! Chọn một kho ảnh hoặc tự đặt tên nhé!',
+    'Chào bạn! Mình là Mít, chọn kho ảnh mẫu nhé!',
     hasBuiltIn
       ? 'Kéo ảnh bạn thích vào Khay A và Khay B. Mỗi khay ít nhất 3 ảnh nhé!'
       : 'Chụp hoặc chọn ít nhất 3 ảnh vào mỗi khay nhé!',
     'Bấm nút để Mít học từ các ảnh mẫu bạn vừa chọn nhé!',
     'Kéo ảnh mới vào ô thử tài xem Mít đoán đúng chưa nhé!'
   ];
-  say(stepMsgs[step], stepVoiceKeys[step]);
+  say(stepMsgs[step], stepVoiceKeys[step], step === 0 ? 'mit' : 'soc');
   if (step === 2) pose('think');
 }
 
@@ -1326,7 +1714,7 @@ async function train() {
     state.step = 3;
     state.result = null;
     window.MitSound?.play('done');
-    say('Học xong rồi! Kéo ảnh mới vào ô thử tài nhé!', 'trained');
+    say('Học xong rồi! Kéo ảnh mới vào ô thử tài nhé!', 'trained', 'mit');
     pose('happy');
   } catch (e) {
     state.trained = [];
@@ -1371,6 +1759,7 @@ async function predict(item, isOutside = false) {
   render();
   setStatus('Mít đang quan sát ảnh…');
   pose('think');
+  let ok = false;
   try {
     await tf.nextFrame();
     const vec = tf.tidy(() => Array.from(state.net.infer(item.img, true).dataSync()));
@@ -1390,10 +1779,12 @@ async function predict(item, isOutside = false) {
     window.MitSound?.play('guess');
     say(
       isOutside
-        ? `Mình đoán ${state.names[prediction.cls]} vì chỉ học 2 nhóm này!`
+        ? `Mình đoán là ${state.names[prediction.cls]}. Bạn cùng Sóc kiểm tra lại nhé!`
         : `Mình đoán là ${state.names[prediction.cls]}. Đúng chưa bạn?`,
-      isOutside ? 'guess_outside' : prediction.cls === 0 ? 'guess_a' : 'guess_b'
+      isOutside ? 'guess_outside' : prediction.cls === 0 ? 'guess_a' : 'guess_b',
+      'mit'
     );
+    ok = true;
   } catch {
     state.error = 'Chưa đọc được ảnh. Thử ảnh khác nhé.';
     if (item.url.startsWith('blob:') && !state.sampleCache.has(item.src)) URL.revokeObjectURL(item.url);
@@ -1403,6 +1794,12 @@ async function predict(item, isOutside = false) {
     if (state.error) {
       setStatus(state.error);
       state.error = null;
+    }
+    if (isOutside && ok && state.result) {
+      VNDialog.open('outside', {
+        predName: state.names[state.result.cls],
+        outsideLabel: state.result.outsideName || 'ảnh lạ'
+      });
     }
   }
 }
@@ -1455,6 +1852,7 @@ function startRound2() {
   render();
   emitTrays();
   say('Lượt 2 rồi! Hãy chọn một kho ảnh mới khác với lượt đầu nhé!', 'round2');
+  VNDialog.open('round2');
 }
 
 // Progressive 1-question-at-a-time Quiz Dialog
@@ -1823,9 +2221,13 @@ function initMoodleEmbedChrome() {
 
 }
 
+$('#replay-story')?.addEventListener('click', () => VNDialog.open('intro'));
+$('#speaker-portrait-btn')?.addEventListener('click', () => VNDialog.open('intro'));
+
 initMoodleEmbedChrome();
 bindQ4Fields();
 loadDatasets();
 render();
 emitTrays();
+VNDialog.maybeOpenIntro();
 

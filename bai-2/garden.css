@@ -22,6 +22,7 @@ header {
   flex-wrap: wrap;
 }
 
+.story-link,
 .guide-link,
 .course-link,
 .notebook-link {
@@ -38,6 +39,8 @@ header {
   white-space: nowrap;
 }
 
+.story-link { background: #fff4cf; border: 1.5px solid #dcb854; color: #5b4616; }
+.story-link:hover { background: #ffe8a3; }
 .guide-link { background: #edf6ea; border: 1.5px solid #b9d3b8; color: #23664b; }
 .course-link { background: #fffdf4; border: 1.5px solid #cbd5b4; color: #234b3c; }
 .notebook-link {
@@ -594,6 +597,20 @@ header {
   font-size: 13.5px;
   color: #1f3c6b;
 }
+.soc-guide-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.soc-mini-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #8fbc8f;
+  background: #eef6e8;
+}
 .outside-q {
   margin: 10px 0 8px;
   font-size: 14px;
@@ -940,8 +957,29 @@ html.moodle-embed #next-lesson-link {
 html.moodle-embed body[data-lesson="2"] main { padding: 4px 12px 10px; }
 html.moodle-embed body[data-lesson="2"] .journey { display: flex !important; gap: 5px; }
 html.moodle-embed body[data-lesson="2"] .journey button { min-height: 36px; padding: 4px 9px; font-size: 12px; }
+.outside-mini-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f4f8ff;
+  border: 2px solid #a7c3f0;
+  border-radius: 14px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1f3c6b;
+}
+.outside-mini-text { flex: 1; line-height: 1.4; }
+.outside-mini-bar .mini-pill { flex-shrink: 0; }
+
 html.moodle-embed body[data-lesson="2"] .robot-stage { height: 225px; }
 html.moodle-embed body[data-lesson="2"] #sceneFallback svg { height: 170px !important; }
+html.moodle-embed .vn-stage { bottom: 8px; width: min(760px, calc(100vw - 18px)); }
+html.moodle-embed .vn-char-soc img { height: 142px; }
+html.moodle-embed .vn-char-mit .mit-pose { height: 136px; }
+html.moodle-embed .vn-box { padding: 14px 16px 12px; }
+html.moodle-embed .vn-text { min-height: 42px; font-size: 16px; }
 
 @media (max-width: 720px) {
   .top-strip { gap: 8px; padding: 8px 0 4px; }
@@ -954,15 +992,27 @@ html.moodle-embed body[data-lesson="2"] #sceneFallback svg { height: 170px !impo
   .pool-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .test-pool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   html.moodle-embed body[data-lesson="2"] .robot-stage { height: 185px; }
+  body.vn-spotlight-open { padding-bottom: 460px; }
+  .vn-stage { bottom: 8px; width: calc(100vw - 16px); }
+  .vn-cast { padding: 0 12px; margin-bottom: -14px; }
+  .vn-char-soc img { height: 122px; }
+  .vn-char-mit .mit-pose { height: 116px; }
+  .mit-q-mark { width: 26px; height: 26px; font-size: 16px; top: 4px; }
+  .vn-box { padding: 13px 14px 12px; border-radius: 18px; }
+  .vn-text { min-height: 44px; font-size: 15px; line-height: 1.45; }
+  .vn-quiz-choices button { padding: 8px 11px; font-size: 13.5px; }
 }
 
 @media (max-width: 480px) {
-  .guide-link, .course-link, .notebook-link { padding: 6px 10px; font-size: 13px; }
+  .story-link, .guide-link, .course-link, .notebook-link { padding: 6px 10px; font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .robot-zone.is-happy #sceneFallback svg,
   .robot-zone.is-sad #sceneFallback svg,
+  .robot-speech.is-talking .speaker-avatar,
+  .robot-speech.is-talking .speaker-mit-icon,
+  .vn-stage.is-typing .vn-char,
   .emotion-icon.think,
   .drop,
   .confetti,

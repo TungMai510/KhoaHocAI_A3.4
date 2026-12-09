@@ -179,13 +179,23 @@ try {
 
     // 1. Course catalog -> Bai 2, Step 0 minimal words, 3D Mít, dataset gallery & Vietnamese MP3 voice
     await nav('khoa_hoc.html');
-    await e("localStorage.removeItem('ai4.bai2.q4.v1')");
+    await e("localStorage.removeItem('ai4.bai2.q4.v1'); sessionStorage.removeItem('ai4.bai2.vnIntroSeen');");
     await click('a[href="bai-2/index.html"]');
     await until("location.pathname.endsWith('bai-2/index.html') && document.readyState === 'complete'");
-    await check("!!document.querySelector('a.course-link')", `${label}: Bai 2 has back-to-catalog link`);
-    await check('document.documentElement.scrollWidth <= innerWidth', `${label}: Bai 2 Step 0 has no horizontal overflow`);
     await until("document.querySelector('#stage-loader').hidden", 250);
     await until("document.querySelectorAll('.dataset-chip[data-dataset]').length === 5", 150);
+
+    // 2D VN Intro dialogue + dimmed backdrop on first open
+    await check("!document.querySelector('#vn-stage').hidden && !document.querySelector('#vn-backdrop').hidden", `${label}: VN intro opens with dimmed backdrop`);
+    await check("document.querySelector('#vn-stage').dataset.active === 'mit' && document.querySelector('#vn-stage').dataset.mood === 'confused'", `${label}: VN intro starts with confused 3D Mit`);
+    await e("document.querySelector('#vn-text').click()");
+    await click('#vn-next');
+    await check("document.querySelector('#vn-stage').dataset.active === 'soc'", `${label}: VN intro advances to Detective Squirrel`);
+    await click('#vn-skip');
+    await check("document.querySelector('#vn-stage').hidden && document.querySelector('#vn-backdrop').hidden", `${label}: VN intro and backdrop close cleanly`);
+
+    await check("!!document.querySelector('a.course-link')", `${label}: Bai 2 has back-to-catalog link`);
+    await check('document.documentElement.scrollWidth <= innerWidth', `${label}: Bai 2 Step 0 has no horizontal overflow`);
     await check("document.querySelector('#sceneFallback').style.display === 'none'", `${label}: 3D Mít model loaded and replaced 2D fallback`);
     await check("!document.querySelector('#view-left').disabled", `${label}: 3D view controls enabled`);
     await check('document.body.onclick === null', `${label}: document.body does not intercept clicks`);
@@ -337,18 +347,26 @@ try {
         await screenshot('bai2-v3-step3-drop');
       }
 
-      // Drag outside surprise card onto #test-dropzone -> MUST NOT show Đúng rồi / Chưa đúng, MUST show reflection question
+      // Drag outside surprise card onto #test-dropzone -> MUST spotlight Hoa hồng card, link to Sóc dialogue quiz, and hide Đúng rồi / Chưa đúng
       await dragElementTo('#test-pool .test-tile.is-outside', '#test-dropzone');
-      await until("!!document.querySelector('.outside-check-card')", 200);
-      await check("document.querySelector('.outside-note').textContent.includes('Hoa hồng')", `${label}: Outside rose challenge names actual object`);
+      await until("!document.querySelector('#vn-stage').hidden && !document.querySelector('#vn-spot-ring').hidden && !document.querySelector('#vn-connector').hasAttribute('hidden')", 200);
+      await check("getComputedStyle(document.querySelector('#vn-connector')).display !== 'none' && !!document.querySelector('#vn-connector-path')?.getAttribute('d')", `${label}: Spotlight dashed connector line renders cleanly`);
+      await e("document.querySelector('#vn-text').click()");
+      await click('#vn-next');
+      await e("document.querySelector('#vn-text').click()");
+      await check("document.querySelector('#vn-text').textContent.includes('Hoa hồng')", `${label}: Outside spotlight dialogue names actual object Hoa hồng`);
       await check(
-        "!document.querySelector('[data-feedback=\"yes\"]') && !document.querySelector('.outside-check-card').textContent.includes('Đúng rồi') && !document.querySelector('.outside-check-card').textContent.includes('Chưa đúng')",
+        "!document.querySelector('[data-feedback=\"yes\"]') && !document.querySelector('#test-station').textContent.includes('Đúng rồi') && !document.querySelector('#test-station').textContent.includes('Chưa đúng')",
         `${label}: Outside image hides Đúng rồi/Chưa đúng so students cannot falsely praise wrong prediction`
       );
-      await check("document.querySelector('.outside-q').textContent.includes('Vì sao Mít không gọi đúng tên')", `${label}: Outside image prompts pedagogical reflection question`);
-      await click('[data-outside-ans="two-only"]');
-      await check("document.querySelector('#outside-quiz-fb')?.classList.contains('ok')", `${label}: Outside reflection question validates 2-class explanation`);
-      await check('document.documentElement.scrollWidth <= innerWidth', `${label}: Step 3 has no horizontal overflow`);
+      await check("document.querySelector('#vn-text').textContent.includes('Vì sao Mít không gọi đúng tên')", `${label}: Outside spotlight asks pedagogical reflection question inside Sóc box`);
+      await click('#vn-quiz [data-outside-ans="two-only"]');
+      await check("document.querySelector('#outside-quiz-fb')?.classList.contains('ok')", `${label}: Inline Sóc reflection validates 2-class explanation`);
+      await check("!!document.querySelector('#vn-open-xray')", `${label}: Reveals Xem 3 ảnh giống nhất shortcut after answering`);
+      await click('#vn-skip');
+      await until("document.querySelector('#vn-stage').hidden && document.querySelector('#vn-spot-ring').hidden && !!document.querySelector('.outside-mini-bar')", 100);
+      await check("document.querySelector('.outside-mini-bar').textContent.includes('Hoa hồng')", `${label}: Compact summary bar remains visible without duplicate text wall`);
+      await check('document.documentElement.scrollWidth <= innerWidth', `${label}: Step 3 spotlight and summary fit without horizontal overflow`);
 
       // Open Xem thêm (#xray-more) -> Progressive 1-question Quiz Dialog -> Phiếu Q4
       await click('#xray-more > summary');
@@ -425,6 +443,7 @@ try {
     // 5. Switch to Lượt 2 (Q4): shows clear Round 2 instruction banner, blocks flower pair -> select recycle dataset -> verify real Chai nhựa / Lon nước pool
     await click('#reset');
     await until("!document.querySelector('#notebook-dialog').open && document.body.dataset.step === '0'", 100);
+    if (await e("!document.querySelector('#vn-stage').hidden")) await click('#vn-skip');
     await check("!document.querySelector('#round-pill').hidden", `${label}: Lượt 2 round pill visible`);
     await check(
       "!!document.querySelector('#round2-banner') && document.querySelector('#round2-banner').textContent.includes('chọn bộ ảnh khác') && document.querySelector('#round2-banner .hint-btn')?.dataset.hint.includes('4 bước')",
@@ -495,6 +514,7 @@ try {
     await nav('bai-2/index.html?embed=moodle');
     await until('!!window.Bai2Embed?.active');
     await until("document.querySelector('#stage-loader').hidden", 250);
+    if (await e("!document.querySelector('#vn-stage').hidden")) await click('#vn-skip');
     await pause(150);
     await check("getComputedStyle(document.querySelector('header')).display === 'none'", `${label}: Moodle embed hides standalone header in Bai 2`);
     await check("getComputedStyle(document.querySelector('nav.journey')).display === 'flex'", `${label}: Moodle embed keeps 4-step journey visible in Bai 2`);
