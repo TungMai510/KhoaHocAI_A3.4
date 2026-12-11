@@ -307,3 +307,15 @@ Mọi phần trong `phong-y-tuong/data.js` đều có `review: 'chờ Khang duy�
 3. **Danh sách từ khóa**: từ chỉ dữ liệu và từ chỉ thông tin riêng. Đây là gợi ý theo từ khóa, có thể bỏ sót hoặc hỏi thừa.
 4. **Phần C**: thẻ “Người dùng”, thẻ “Nếu máy sai, …”, 5 thẻ “Người dùng hỏi” và 2 phiếu mẫu.
 5. Thời lượng mỗi phần là ước lượng, chưa đo với học sinh.
+
+## Hoạt động thêm (Đợt 9): video tương tác, tự luyện, kiểm tra
+
+Ba gói SCORM 1.2 mới, dùng chung bộ khung câu hỏi `bai-3/chung/tn.js` và `tn.css` (3 dạng câu: chọn một, chọn nhiều, xếp vào miếng ghép). Đóng gói bằng `python tools/dong_goi_scorm_bai3_them.py`, kết quả nằm trong `Moodle/`.
+
+| Gói | Thư mục | Khi dùng | Ghi nhận trên Moodle |
+| --- | --- | --- | --- |
+| `Bai3_01_Video_mo_dau_SCORM12.zip` | `video-mo-dau/` | Khởi động Tiết 5. Video 78 giây "Sóc tìm việc cho máy" (góc thu gom chai, lon; vườn trường không cần AI), dừng 4 lần để hỏi. Không tua qua câu chưa trả lời. | Hoàn thành khi xem hết và trả lời đủ 4 câu. Không gửi điểm. |
+| `Bai3_04_Tu_luyen_SCORM12.zip` | `tu-luyen/` | Củng cố sau Q5. 6 câu "Đủ 3 miếng chưa?", phản hồi ngay; sai lần 1 có gợi ý, sai lần 2 hiện đáp án. | Điểm luyện tập = % câu đúng ngay lần đầu (nên đặt trọng số 0%). |
+| `Bai3_06_Kiem_tra_SCORM12.zip` | `kiem-tra/` | Cuối Tiết 6. 8 câu, tình huống mới: 5 câu 4.D1.1, 3 câu 4.D1.MR1. Nộp bài mới xem đúng sai và lời giải thích; được làm lại. | Điểm 0–100 (giữ điểm cao nhất) và điểm từng YCCĐ ở `cmi.objectives` (4.D1.1, 4.D1.MR1). Mức: Cần luyện thêm / Đạt (≥ 4/5 câu cốt lõi) / Thể hiện tốt (5/5 cốt lõi và ≥ 2/3 mở rộng). |
+
+Video dựng từ hình vẽ SVG của nhóm (không dùng ảnh hay giọng người thật), không có tiếng; lời in trên hình và có nút "Đọc lời" dùng giọng tiếng Việt của máy nếu có. Có bản MP4 và WebM. Đã thử trên Chromium (máy tính 1280px và điện thoại 390px, SCORM API giả lập); **chưa thử trên Moodle thật, điện thoại thật, giọng đọc tiếng Việt**. Câu hỏi là dữ liệu minh họa, chờ người phụ trách Bài 3 duyệt.

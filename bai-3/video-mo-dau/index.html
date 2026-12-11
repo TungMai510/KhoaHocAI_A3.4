@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video tương tác · Sóc tìm việc cho máy · Bài 3</title>
+<link rel="stylesheet" href="../chung/tn.css">
+<style>
+  .player{background:#1b2a33;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+  .player video{display:block;width:100%;aspect-ratio:16/9;background:#1b2a33}
+  .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .tools .note{margin:0;flex:1;min-width:220px;font-weight:700;color:var(--ink)}
+  #hoi{margin-top:18px}
+  .how{margin:0 0 16px;padding:0 0 0 20px}
+  .how li{margin:2px 0}
+</style>
+</head>
+<body data-theme="video">
+<header class="top"><strong>Video tương tác · Sóc tìm việc cho máy</strong><span class="step">· Bài 3, Tiết 5</span></header>
+<main>
+  <h1>Sóc tìm việc <em>cho máy</em></h1>
+  <ul class="how">
+    <li>Em bấm ▶ để xem. Video dừng 4 lần để hỏi em.</li>
+    <li>Trả lời xong, em bấm "Xem tiếp video".</li>
+  </ul>
+  <div class="player">
+    <video id="video" controls playsinline preload="metadata" poster="poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture>
+      <source src="soc-tim-viec-cho-may.mp4" type="video/mp4">
+      <source src="soc-tim-viec-cho-may.webm" type="video/webm">
+    </video>
+  </div>
+  <div class="tools" id="cong-cu"><p class="note" id="note" role="status"></p></div>
+  <div id="hoi" hidden></div>
+  <p class="sync" id="sync" role="status"></p>
+  <details class="note"><summary>Lời trong video (cho thầy cô và em đọc chậm)</summary>
+    <ol id="loi"></ol>
+  </details>
+</main>
+<script src="../chung/tn.js"></script>
+<script src="video.js"></script>
+<script>
+  (function () {
+    var ol = document.getElementById('loi');
+    window.VIDEO_CAUHINH.caps.forEach(function (c) { var li = document.createElement('li'); li.textContent = c[2]; ol.appendChild(li); });
+  })();
+</script>
+</body>
+</html>
