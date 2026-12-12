@@ -70,7 +70,7 @@ h3{font-size:1rem;margin:12px 0 6px}
     <p>Mỗi nhóm có một <strong>Bảng ghép ý tưởng</strong> (trang 2). Mỗi bước ghép thêm một miếng: Ai gặp khó? → Máy học từ gì? → Máy giúp gì? Phần C thêm miếng “Ai dùng?”. Trên phiếu nộp, các miếng giữ tên chính thức: Vấn đề, Dữ liệu, Kết quả, Người sử dụng.</p>
     <ol>
       <li><strong>Phần A · Cùng Sóc làm mẫu (khoảng 8 phút):</strong> Giáo viên đọc tình huống góc chai, lon. Nhóm chọn câu nói rõ <em>ai gặp khó, khó ở đâu</em>, chọn các thẻ giúp máy học, rồi chọn việc máy giúp. Đặt từng thẻ đúng lên bảng. Thẻ “Thước này của ai?” là thử thách thêm, có thể bỏ qua.</li>
-      <li><strong>Phần B · Em tự ghép 2 ý tưởng (khoảng 15 phút, Q5):</strong> Nhóm bốc thẻ chỗ (đồ thất lạc, kệ sách, bạn Y Linh, vườn trường) hoặc tự nghĩ. Điền khung câu trên bảng. <strong>Ý tưởng 1</strong> (cùng làm): có thể ghép toàn bằng thẻ gợi ý. <strong>Ý tưởng 2</strong> (tự làm): em tự viết ít nhất một chỗ, ví dụ thêm vài chữ vào thẻ. Cuối mỗi ý tưởng, đọc lại: “Máy học như vậy thì giúp được không?” Mỗi em chép 2 ý tưởng vào Phiếu Q5.</li>
+      <li><strong>Phần B · Em tự ghép 2 ý tưởng (khoảng 15 phút, Q5):</strong> Nhóm bốc thẻ chỗ (đồ thất lạc, kệ sách, bạn Y Linh, vườn trường) hoặc tự nghĩ. Điền khung câu trên bảng. <strong>Ý tưởng 1</strong> (cùng làm): có thể ghép toàn bằng thẻ gợi ý. <strong>Ý tưởng 2</strong> (tự làm): em tự nghĩ miếng <em>“Máy học từ gì?”</em> trước khi xem thẻ; bí thì giáo viên đưa thẻ gợi ý và ghi chú “có xem gợi ý”. Cuối mỗi ý tưởng, đọc lại: “Máy học như vậy thì giúp được không?” Mỗi em chép 2 ý tưởng vào Phiếu Q5.</li>
       <li><strong>Phần C · Ai dùng, dùng thế nào? (khoảng 10 phút, mở rộng Q6):</strong> Em chọn 1 ý tưởng, ghép thêm miếng “Ai dùng?” và dòng cách dùng. Bạn cùng nhóm đóng vai “Người dùng hỏi”, rút một thẻ câu hỏi. Em sửa một miếng và ghi cả <em>bản đầu</em> và <em>bản rõ hơn</em>.</li>
     </ol>
     <p class="note">Nội dung là dữ liệu minh họa, đang chờ người phụ trách Bài 3 duyệt. Không ghi họ tên đầy đủ, địa chỉ, ảnh mặt lên phiếu.</p>
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
   list('Phần B · Vườn trường', [el('li', '', D.soc.vuon)]);
   list('Phần B · Thẻ dữ liệu không giúp máy học', B.places.filter(p => p.chips).flatMap(p => p.chips.data.filter(c => !c.fit).map(c => row(false, p.label + ': ' + c.text + ' — ' + c.why))));
   list('Phần B · Câu tự kiểm cuối mỗi ý tưởng', [el('li', '', D.scenes.b4.check)]);
-  list('Phần B · Ý tưởng 2 (tự làm)', [el('li', '', D.soc.b0second), el('li', '', 'Nếu cả 4 chỗ đều là thẻ nguyên văn: ' + D.partB.messages.ownWords)]);
+  list('Phần B · Ý tưởng 2 (tự làm)', [el('li', '', D.soc.b0second), el('li', '', D.partB.messages.hintNote + ' Ghi lại em có xem gợi ý hay không.')]);
   list('Ý giải thích thêm (mục “Xem thêm” trong trò chơi)', Object.entries(D.more).map(([k, lines]) => el('li', '', 'Phần ' + k.toUpperCase() + ': ' + lines.join(' '))));
   $('with-key').addEventListener('change', () => document.body.classList.toggle('no-key', !$('with-key').checked));
   $('print').addEventListener('click', () => { try { window.print(); } catch (_) { /* bỏ qua */ } });

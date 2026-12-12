@@ -46,7 +46,7 @@ window.PHONG_Y_TUONG_DATA = Object.freeze({
     a3done: 'Đủ ba miếng ghép là thành một ý tưởng!',
     a4: '',
     b0: 'Giờ đến lượt em tự ghép nhé!',
-    b0second: 'Ở ý tưởng 2, em tự viết ít nhất một chỗ nhé!',
+    b0second: 'Ở ý tưởng 2, em tự nghĩ máy học từ gì nhé!',
     vuon: 'Việc này chỉ cần lịch tưới, không cần AI. Chọn chỗ khác nhé!',
     b1: '',
     b4: '',
@@ -58,15 +58,16 @@ window.PHONG_Y_TUONG_DATA = Object.freeze({
 
   /* Lời giao việc (động từ hoặc câu hỏi) và dòng "Vì sao?" của từng cảnh. */
   scenes: {
-    intro: { lead: 'Ở Bài 2, em đã dạy Mít bằng ảnh. Máy cần xem ví dụ mới biết làm. Ý tưởng của em có 3 miếng ghép.', goal: 'Em sẽ ghép 2 ý tưởng của riêng em.' },
+    intro: { lead: 'Ở Bài 2, em đã dạy Mít bằng ảnh. Ý tưởng của em có 3 miếng ghép.', goal: 'Em sẽ ghép 2 ý tưởng của riêng em.' },
     a1: { task: 'Câu nào nói rõ ai gặp khó, khó ở đâu?', why: 'Biết ai gặp khó thì mới giúp đúng.' },
     /* term: lần đầu (và duy nhất) giới thiệu từ "dữ liệu". */
     a2: { task: 'Chạm những thứ nên cho máy xem để học.', term: 'Những thứ cho máy xem gọi là dữ liệu.', why: 'Máy học từ ví dụ.' },
     a3: { task: 'Học xong, máy giúp được việc gì?', why: 'Máy chỉ làm được điều đã học.' },
     a4: { task: 'Chọn một cách sửa.', why: 'Máy cần xem đúng thứ nó phải đoán.' },
     b0: { task: 'Chạm một chỗ trên sân trường.', why: 'Ý tưởng tốt bắt đầu từ người gặp khó.' },
-    /* Ý tưởng 2 là bước “tự làm”: lời giao việc B1–B3 nhắc em sửa thẻ bằng lời mình. */
-    bOwn: { task: 'Chạm thẻ, rồi sửa bằng lời em.' },
+    /* Ý tưởng 2 là bước “tự làm”: miếng “Máy học từ gì?” (trọng tâm của bài) em tự nghĩ trước,
+       thẻ gợi ý chỉ hiện khi em bấm “Cần gợi ý”. Hai miếng còn lại vẫn có thẻ. */
+    b2own: { task: 'Lần này em tự nghĩ. Máy cần nhìn hay nghe gì?' },
     b1: { task: 'Chạm thẻ hoặc tự gõ vào chỗ trống.', why: 'Biết ai gặp khó thì máy mới giúp đúng.' },
     b2: { task: 'Chạm thẻ hoặc tự gõ vào chỗ trống.', why: 'Máy cần ví dụ đúng để học.' },
     b3: { task: 'Chạm thẻ hoặc tự gõ vào chỗ trống.', why: 'Máy chỉ giúp được việc nó đã học.' },
@@ -310,7 +311,10 @@ window.PHONG_Y_TUONG_DATA = Object.freeze({
       similar: 'Hai khó khăn này khá giống nhau. Có thật khác nhau không?',
       dataAsk: 'Máy nhìn hoặc nghe gì để biết điều đó?',
       privacyAsk: 'Mặt, họ tên của bạn là thông tin riêng. Có cách nào không cần đến chúng không?',
-      ownWords: 'Em hãy sửa một chỗ bằng lời mình. Ví dụ, em thêm vài chữ.',
+      hintBtn: '💡 Cần gợi ý',
+      hintNote: 'Em thử tự nghĩ trước. Bí thì bấm “Cần gợi ý”.',
+      hintCopyOwn: 'Em tự nghĩ miếng “Máy học từ gì?”.',
+      hintCopyUsed: 'Em có xem gợi ý ở miếng “Máy học từ gì?”.',
       /* Nút nhảy thẳng tới chỗ trống cần sửa (chỉ hiện khi bị chặn ở ý tưởng 2). */
       fixLinks: { who: 'Sửa “Bạn…”', hard: 'Sửa “gặp khó khi…”', data: 'Sửa “Máy học từ…”', support: 'Sửa “Máy giúp…”' },
       fixGroup: 'Chỗ em có thể sửa',

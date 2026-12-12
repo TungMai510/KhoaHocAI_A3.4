@@ -80,7 +80,7 @@ async function playA(trap='skip'){
   await until(visible('#b0'));
 }
 // Một chỗ trống: số = chạm thẻ gợi ý thứ n, chữ = tự gõ.
-async function setBlank(key,v){if(typeof v==='number'){await e(`document.querySelector('#blank-${key}').focus()`);await click(`[data-chip-for="${key}"][data-chip="${v}"]`);}else await fill('#blank-'+key,v);}
+async function setBlank(key,v){if(typeof v==='number'){await e(`document.querySelector('#blank-${key}').focus()`);if(await e(`!!document.querySelector('#b2:not([hidden]) .hint-btn')`)&&key==='data')await click('#b2-chips .hint-btn');await click(`[data-chip-for="${key}"][data-chip="${v}"]`);}else await fill('#blank-'+key,v);}
 async function nextOf(scene){await click(`#${scene}-next`);if(await e(visible('#b-nudge')))await click('#b-keep');}
 async function buildIdea(place,{who,hard,data,support}){
   await click(`[data-place="${place}"]`);await until(visible('#b1'));
@@ -119,7 +119,7 @@ for(const [label,width,height] of [['desktop',1366,900],['mobile',390,844]]){
   await freshGame();
   if(desk)await wordsOK('Màn chào');
   await check(`document.querySelectorAll('#intro button:not(.speak),#intro a').length===1&&document.querySelector('#intro #start').textContent.includes('Bắt đầu')&&document.querySelector('#intro-title em').textContent.replace(/ /g,' ')==='nhà thiết kế'&&document.querySelector('#intro-title').textContent.replace(/ /g,' ').startsWith('Hôm nay em là')&&!!document.querySelector('.soc .soc-art')`,label+': welcome says “Hôm nay em là nhà thiết kế”, one start button, Sóc');
-  await check(`document.querySelector('#intro-lead').textContent==='Máy giống một bạn mới: phải cho xem ví dụ mới biết làm. Ý tưởng của em có 3 miếng ghép.'&&document.querySelector('#intro-goal').textContent==='Em sẽ ghép 2 ý tưởng của riêng em.'&&!document.querySelector('#intro .fine')`,label+': welcome: “Máy giống một bạn mới…”, 3 pieces, goal of 2 own ideas');
+  await check(`document.querySelector('#intro-lead').textContent==='Ở Bài 2, em đã dạy Mít bằng ảnh. Ý tưởng của em có 3 miếng ghép.'&&document.querySelector('#intro-goal').textContent==='Em sẽ ghép 2 ý tưởng của riêng em.'&&!document.querySelector('#intro .fine')`,label+': welcome: links back to Mít (Bài 2), 3 pieces, goal of 2 own ideas');
   await check(NO_DATA_WORD,label+': the word “dữ liệu” is not used on the welcome screen (it is introduced at A2)');
   await check(visible('#board')+`&&[...document.querySelectorAll('#board-slots .slot')].map(s=>s.querySelector('.slot-label').textContent).join('|')==='Ai gặp khó?|Máy học từ gì?|Máy giúp gì?'&&!document.querySelector('#board .slot.filled')&&document.querySelector('#board-title').textContent==='Bảng ghép ý tưởng'`,label+': welcome shows the idea board with three empty pieces');
   await check(`(()=>{const b=document.querySelector('#sound');return b.getAttribute('aria-pressed')==='false'&&b.textContent.includes('Tắt');})()`,label+': sound is off by default');
@@ -337,36 +337,29 @@ for(const [label,width,height] of [['desktop',1366,900],['mobile',390,844]]){
   await click('#b1-next');await click('#b2-next');await click('#b3-next');await until(visible('#b4'));
   await click('#b4-done');
   await until(visible('#b0'));
-  await check(`document.querySelector('#progress-label').textContent.includes('Ý tưởng 2/2')&&document.querySelector('[data-place="do"]').disabled&&document.querySelector('[data-place="do"] .done').textContent==='✓'&&document.querySelector('[data-place="do"]').textContent.includes('đã dùng cho ý tưởng 1')&&!document.querySelector('[data-place="tunghi"]').disabled&&document.querySelector('#soc-say').textContent==='Ở ý tưởng 2, em tự viết ít nhất một chỗ nhé!'&&document.querySelector('#board-title').textContent==='Ý tưởng 2 của em'&&!document.querySelector('#board .slot.filled')`,label+': idea 2 at B0: Sóc says “Ở ý tưởng 2, em tự viết ít nhất một chỗ nhé!”; board empty; the place of idea 1 is locked (✓)');
+  await check(`document.querySelector('#progress-label').textContent.includes('Ý tưởng 2/2')&&document.querySelector('[data-place="do"]').disabled&&document.querySelector('[data-place="do"] .done').textContent==='✓'&&document.querySelector('[data-place="do"]').textContent.includes('đã dùng cho ý tưởng 1')&&!document.querySelector('[data-place="tunghi"]').disabled&&document.querySelector('#soc-say').textContent==='Ở ý tưởng 2, em tự nghĩ máy học từ gì nhé!'&&document.querySelector('#board-title').textContent==='Ý tưởng 2 của em'&&!document.querySelector('#board .slot.filled')`,label+': idea 2 at B0: Sóc says “Ở ý tưởng 2, em tự nghĩ máy học từ gì nhé!”; board empty; the place of idea 1 is locked (✓)');
   if(desk)await wordsOK('B0 · Ý tưởng 2');
 
   /* ---------- Ý tưởng 2: trùng vấn đề, dữ liệu lạ, thông tin riêng ---------- */
   await click('[data-place="tunghi"]');await until(visible('#b1'));
-  await check(`document.querySelector('#b1-situation').textContent==='Em nghĩ về một bạn ở trường đang gặp khó.'&&document.querySelector('#b1-task').textContent==='Chạm thẻ, rồi sửa bằng lời em.'&&!document.querySelector('#board .slot.filled')`,label+': idea 2 B1: own situation, task “Chạm thẻ, rồi sửa bằng lời em.”, empty board');
+  await check(`document.querySelector('#b1-situation').textContent==='Em nghĩ về một bạn ở trường đang gặp khó.'&&document.querySelector('#b1-task').textContent==='Chạm thẻ hoặc tự gõ vào chỗ trống.'&&!document.querySelector('#board .slot.filled')`,label+': idea 2 B1: own situation, chips allowed for “Ai gặp khó?”, empty board');
   if(desk)await wordsOK('B1 · Ý tưởng 2');
   await setBlank('who','trực lớp');await setBlank('hard','xếp đồ <b>đậm</b> vào hộp');
   await click('#b1-next');
   await check(`document.querySelector('#b1-feedback').textContent==='Hai ý tưởng đang nói cùng một khó khăn. Em chọn khó khăn khác nhé.'&&!!document.querySelector('#b1:not([hidden])')&&document.querySelector('#blank-hard').getAttribute('aria-invalid')==='true'`,label+': the same problem twice is blocked');
   await setBlank('hard',2);
   await click('#b1-next');await until(visible('#b2'));
-  await check(`document.querySelector('#b2-task').textContent==='Chạm thẻ, rồi sửa bằng lời em.'`,label+': idea 2 B2 task asks to edit chips in own words');
-  await setBlank('data',0);await click('#b2-next');await until(visible('#b3'));
-  await check(`document.querySelector('#b3-task').textContent==='Chạm thẻ, rồi sửa bằng lời em.'`,label+': idea 2 B3 task asks to edit chips in own words');
-  await setBlank('support',2);await click('#b3-next');
-  await check(`document.querySelector('#b3-feedback').textContent==='Em hãy sửa một chỗ bằng lời mình. Ví dụ, em thêm vài chữ.'&&!document.querySelector('#b3-fix').hidden&&[...document.querySelectorAll('#b3-fix button')].map(b=>b.textContent).join('|')==='Sửa “Bạn…”|Sửa “gặp khó khi…”|Sửa “Máy học từ…”|Sửa “Máy giúp…”'&&[...document.querySelectorAll('#b3-fix button')].every(b=>b.getBoundingClientRect().height>=44)&&!!document.querySelector('#b3:not([hidden])')`,label+': idea 2 (“tự làm”) with chips only is blocked with an example and four “Sửa: …” buttons');
-  if(desk)await screenshot('bai3-redesign/dot7-b3-chan-1366');
-  await click('[data-fix="hard"]');
-  await check(visible('#b1')+`&&document.activeElement.id==='blank-hard'&&document.activeElement.selectionStart===document.activeElement.value.length&&document.activeElement.value.length>0&&['problem','data','support'].every(k=>document.querySelector('#board [data-slot="'+k+'"].filled'))`,label+': “Sửa “gặp khó khi…”” jumps to that blank with the cursor at the end (board shows the whole idea)');
-  await click('#b1-next');await until(visible('#b2'));
-  await click('#b2-next');await click('#b3-next');
-  await click('[data-fix="data"]');
-  await check(visible('#b2')+`&&document.activeElement.id==='blank-data'&&document.activeElement.selectionStart===document.activeElement.value.length`,label+': “Sửa “Máy học từ…”” jumps to B2 with the cursor at the end');
+  await check(`document.querySelector('#b2-task').textContent==='Lần này em tự nghĩ. Máy cần nhìn hay nghe gì?'&&!document.querySelector('#b2-chips .chip')&&document.querySelector('#b2-chips .hint-btn').textContent==='💡 Cần gợi ý'&&document.querySelector('#b2-chips .hint-note').textContent.includes('Em thử tự nghĩ trước')&&document.querySelector('#b2-chips .hint-btn').getBoundingClientRect().height>=44`,label+': idea 2 B2: em tự nghĩ dữ liệu trước; no chips, only a “💡 Cần gợi ý” button');
+  if(desk)await screenshot('bai3-redesign/dot10-b2-tu-nghi-1366');
+  await click('#b2-chips .hint-btn');
+  await check(`document.querySelectorAll('#b2-chips .chip').length===PHONG_Y_TUONG_DATA.partB.places.find(p=>p.id==='tunghi').chips.data.length&&!document.querySelector('#b2-chips .hint-btn')`,label+': “Cần gợi ý” reveals the data chips');
   await fill('#blank-data','khuôn mặt các bạn để điểm danh');
-  await check(`!document.querySelector('[data-own-for="data"]').hidden`,label+': the edited blank shows “✎ lời em”');
+  await check(`!document.querySelector('[data-own-for="data"]').hidden`,label+': own words show “✎ lời em”');
   await click('#b2-next');
   await check(visible('#b-nudge'),label+': irrelevant data is questioned again');
   await click('#b-keep');await until(visible('#b3'));
-  await click('#b3-next');
+  await check(`document.querySelector('#b3-task').textContent==='Chạm thẻ hoặc tự gõ vào chỗ trống.'&&document.querySelectorAll('#b3-chips .chip').length>0`,label+': idea 2 B3 keeps chips (only the data piece is self-thought)');
+  await setBlank('support',2);await click('#b3-next');
   await check(visible('#b-nudge')+`&&document.querySelector('#b-nudge-list').textContent.includes('thông tin riêng')&&document.querySelector('#profile-view').hidden`,label+': private information (face, roll call) opens a reflection question, not a block');
   await click('#b-keep');await until(visible('#b4'));
   await click('#b4-done');await until(visible('#profile-view'));
@@ -382,7 +375,7 @@ for(const [label,width,height] of [['desktop',1366,900],['mobile',390,844]]){
   await check(`!document.querySelector('[data-goto="b"] .star').hidden&&!document.querySelector('[data-goto="c"]').disabled`,label+': core badge shown and Phần C unlocked');
   await check(`document.querySelector('#submit-note').textContent.includes('Moodle')&&document.querySelector('#submit-note').textContent.includes('Q5')&&document.querySelector('#q5-to-bai4').getAttribute('href')==='../../bai4_cai_tien.html'&&document.querySelector('#q5-to-q6').textContent==='Làm tiếp Phần C'`,label+': Q5 sheet reminds Moodle submission and links to Lesson 4');
   await click('#q5-copy');
-  await check(`(async()=>{const t=await navigator.clipboard.readText();return t.includes('PHIẾU Q5')&&t.includes('• Vấn đề (Ai gặp khó?): Bạn trực lớp gặp khó khi xếp đồ <b>đậm</b> vào hộp.')&&t.includes('• Dữ liệu (Máy học từ gì?): Máy học từ khuôn mặt')&&!/(^|[^\\p{L}])Ô /u.test(t);})()`,label+': Q5 copy contains both ideas with official names plus the question (“Vấn đề (Ai gặp khó?)”)');
+  await check(`(async()=>{const t=await navigator.clipboard.readText();return t.includes('PHIẾU Q5')&&t.includes('• Vấn đề (Ai gặp khó?): Bạn trực lớp gặp khó khi xếp đồ <b>đậm</b> vào hộp.')&&t.includes('• Dữ liệu (Máy học từ gì?): Máy học từ khuôn mặt')&&t.includes('Em có xem gợi ý ở miếng “Máy học từ gì?”.')&&!/(^|[^\\p{L}])Ô /u.test(t);})()`,label+': Q5 copy contains both ideas with official names plus the question (“Vấn đề (Ai gặp khó?)”)');
   await clipboardDenied();await click('#q5-copy');
   await check(visible('#q5-manual')+`&&document.querySelector('#q5-manual-text').value.includes('PHIẾU Q5')&&document.activeElement.id==='q5-manual-text'&&(()=>{const a=document.querySelector('#q5-manual-text'),col=document.querySelector('#profile-view').getBoundingClientRect(),r=a.getBoundingClientRect(),lh=parseFloat(getComputedStyle(a).lineHeight);return Math.abs(r.width-col.width)<=2&&a.clientHeight>=8*lh;})()`,label+': blocked clipboard shows a manual copy box as wide as the content column and at least 8 lines tall');
   await clipboardRestore();
@@ -467,7 +460,7 @@ for(const [label,width,height] of [['desktop',1366,900],['mobile',390,844]]){
   await check(`document.querySelectorAll('#a-cards .cut').length===${expected.a}&&document.querySelectorAll('#b-places .cut').length===${expected.places}&&document.querySelectorAll('#b-chips .cut.chip-card').length===${expected.chips}&&document.querySelectorAll('#ask-cards .cut').length===PHONG_Y_TUONG_DATA.partC.askCards.length`,label+': paper version prints every card of parts A, B and C');
   await check(`document.querySelectorAll('#board-paper .pslot').length===4&&document.querySelector('#board-paper').textContent.includes('Bạn ……… gặp khó khi')&&document.querySelector('#board-paper').textContent.includes('Máy sai thì ai xem lại?')&&document.querySelector('#board-paper').textContent.includes('Máy học từ ………')&&document.querySelector('#a-cards').textContent.includes('Những thứ cho máy xem gọi là dữ liệu.')&&document.querySelectorAll('#q5-blank .pboard').length===2&&document.querySelector('#q6-blank').textContent.includes('Bản đầu')&&document.querySelector('#q6-blank').textContent.includes('Bản rõ hơn')`,label+': printable board with sentence frames; Q5 = two blank boards; Q6 board with before/after');
   await check(`document.querySelector('#b-places').textContent.includes('Việc này chỉ cần lịch tưới, không cần AI.')`,label+': paper garden card carries Sóc’s reason');
-  await check(`document.querySelector('#page-guide').textContent.includes('Ý tưởng 1 (cùng làm): có thể ghép toàn bằng thẻ gợi ý.')&&document.querySelector('#page-guide').textContent.includes('Ý tưởng 2 (tự làm): em tự viết ít nhất một chỗ')&&document.querySelector('#page-key').textContent.includes('Em hãy sửa một chỗ bằng lời mình.')&&document.querySelector('#page-key').textContent.includes('Máy học từ gì? → Dữ liệu (Máy học từ gì?)')`,label+': paper guide explains idea 1 (chips allowed) and idea 2 (own words)');
+  await check(`document.querySelector('#page-guide').textContent.includes('Ý tưởng 1 (cùng làm): có thể ghép toàn bằng thẻ gợi ý.')&&document.querySelector('#page-guide').textContent.includes('Ý tưởng 2 (tự làm): em tự nghĩ miếng')&&document.querySelector('#page-key').textContent.includes('Em thử tự nghĩ trước.')&&document.querySelector('#page-key').textContent.includes('Máy học từ gì? → Dữ liệu (Máy học từ gì?)')`,label+': paper guide explains idea 1 (chips allowed) and idea 2 (own words)');
   await check(`(()=>{const re=/(^|[^\\p{L}])[ôÔ](?! tô)(?=[^\\p{L}]|$)/u;const t=[...document.querySelectorAll('.page:not(.teacher-only):not([data-teacher])')].map(p=>p.innerText).join(' ');return !re.test(t)&&!['giải pháp','thu hẹp','kí hiệu','nhan đề','người sử dụng','phổ thông','vấn đề','kết quả','hỗ trợ'].some(w=>t.toLowerCase().includes(w));})()`,label+': paper pupil pages say “miếng”, never “ô”, and use no hard words');
   await check(`document.querySelector('#page-key .teacher-banner').textContent.includes('Dành cho giáo viên – không phát cho học sinh')&&document.querySelector('#page-key').classList.contains('teacher-only')`,label+': answer key is a separate teacher-only page');
   await click('#with-key');

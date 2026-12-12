@@ -55,7 +55,7 @@ Một số điểm thiết kế:
   - chỗ trống còn thiếu (nút “Tiếp theo” chưa hiện);
   - hai ý trùng vấn đề (so sau khi bỏ dấu và dấu câu);
   - **chỉ ở ý tưởng 2** (bước “tự làm”): cả 4 chỗ trống đều là thẻ gợi ý nguyên văn. Lời chặn: “Em hãy sửa một chỗ bằng lời mình. Ví dụ, em thêm vài chữ.”, kèm 4 nút nhỏ “Sửa “Bạn…””, “Sửa “gặp khó khi…””, “Sửa “Máy học từ…””, “Sửa “Máy giúp…””. Mỗi nút nhảy thẳng tới chỗ trống đó và đặt con trỏ ở cuối chữ.
-- **Ý tưởng 1 là bước “cùng làm”**: em được ghép toàn bằng thẻ gợi ý, không bị chặn (Đợt 7 sửa chỗ kẹt Khang gặp khi chơi thử). Ý tưởng 2 được báo trước: ở B0 Sóc nói “Ở ý tưởng 2, em tự viết ít nhất một chỗ nhé!”, và lời giao việc B1–B3 là “Chạm thẻ, rồi sửa bằng lời em.”
+- **Ý tưởng 1 là bước “cùng làm”**: em được ghép toàn bằng thẻ gợi ý, không bị chặn (Đợt 7 sửa chỗ kẹt Khang gặp khi chơi thử). Ý tưởng 2 được báo trước: ở B0 Sóc nói “Ở ý tưởng 2, em tự nghĩ máy học từ gì nhé!”. Đợt 10: ở B2 của ý tưởng 2, ô “Máy học từ gì?” không có thẻ sẵn; Sóc nói “Lần này em tự nghĩ. Máy cần nhìn hay nghe gì?”. Bí thì bấm “💡 Cần gợi ý” để hiện thẻ, bản chép Q5 ghi lại em có xem gợi ý hay không. B1 và B3 vẫn có thẻ. Bỏ luật cũ “sửa một chỗ bằng lời mình” (Khang thấy cấn).
 - Chỗ trống có chữ khác mọi thẻ gợi ý thì hiện dấu nhỏ “✎ lời em” ở góc.
 - Phần B **chỉ hỏi lại, không chặn** (có hai nút “Sửa lại” / “Vẫn giữ”) khi:
   - hai vấn đề giống nhau nhiều;
@@ -88,8 +88,8 @@ Học sinh lớp 4 đọc chậm, nên chữ phải **dễ hiểu và vẫn đ�
    Tên chính thức (Vấn đề, Dữ liệu, Kết quả, Người sử dụng) chỉ còn trên phiếu sao chép để nộp và trang giáo viên của bản in.
 2. **“Dữ liệu”** được giới thiệu một lần ở A2: “Những thứ cho máy xem gọi là dữ liệu.” Trước câu đó không dùng từ này (kể cả chân trang).
 3. **“Thông tin riêng”** luôn đi kèm câu giải thích: “Tên, mặt, điểm số của bạn là thông tin riêng.”
-4. **Câu đủ chủ ngữ, vị ngữ** như lời cô nói, không viết kiểu tin nhắn có dấu hai chấm (“Góc rác: …”, “Đổi dữ liệu: …”). Giữ hai câu Khang viết: “Máy giống một bạn mới: phải cho xem ví dụ mới biết làm.” và “Đọc lại: máy học như vậy thì giúp được không?”.
-5. Mỗi câu **≤ 12 tiếng**. Ngoại lệ đã duyệt: “Máy giống một bạn mới: phải cho xem ví dụ mới biết làm.” (13 tiếng, đúng lời Khang). Mỗi cảnh: **1 câu hỏi lớn, 1 việc cần làm**, tối đa **50 tiếng lúc mở cảnh** (Đợt 8 nâng từ 45), kèm một dòng nhỏ **“Vì sao?”**. Nếu vượt thì bớt chữ ở “Xem thêm” hoặc lời Sóc, không cắt câu giao việc.
+4. **Câu đủ chủ ngữ, vị ngữ** như lời cô nói, không viết kiểu tin nhắn có dấu hai chấm (“Góc rác: …”, “Đổi dữ liệu: …”). Giữ câu Khang viết “Đọc lại: máy học như vậy thì giúp được không?”.
+5. Mỗi câu **≤ 12 tiếng**. Đợt 10: màn chào đổi thành “Ở Bài 2, em đã dạy Mít bằng ảnh. Ý tưởng của em có 3 miếng ghép.” để còn ≤ 50 tiếng. Mỗi cảnh: **1 câu hỏi lớn, 1 việc cần làm**, tối đa **50 tiếng lúc mở cảnh** (Đợt 8 nâng từ 45), kèm một dòng nhỏ **“Vì sao?”**. Nếu vượt thì bớt chữ ở “Xem thêm” hoặc lời Sóc, không cắt câu giao việc.
 6. **Lời giao việc** ≤ 2 câu (≈ 20 tiếng), bắt đầu bằng động từ (“Chọn…”, “Chạm…”) hoặc là một câu hỏi (“Câu nào nói rõ ai gặp khó, khó ở đâu?”, “Học xong, máy giúp được việc gì?”).
 7. **Phản hồi** = nhận định (“Đúng rồi!” / “Chưa phải đâu.”) + một lý do ngắn. Lý do của phương án sai ở A1 nói theo đúng tiêu chí “ai gặp khó, khó ở đâu”.
 8. **Lời Sóc** ≤ 1 câu. Ngoại lệ đã duyệt: lời về vườn trường (2 câu).
@@ -265,7 +265,7 @@ Chạy máy chủ 8340 và Chrome QA cổng 9340 (xem `CLAUDE.md`), rồi chạy
   - A3 hiện câu hoàn chỉnh. A4 có “Bỏ qua”; hai cách sửa đều được nhận và lưu lại.
 - **Bảng ghép:** miếng sáng lên (`.lit`) và được đọc “Đã ghép miếng …”. “Tiếp theo” chỉ hiện khi xong việc. Ở 390px, dải nhãn ngắn có ✓, bấm vào mới mở đủ chữ (4 nhãn ở Phần C).
 - **Phần B:**
-  - B0: vườn trường bị từ chối bằng lời Sóc; chỗ của Ý tưởng 1 bị khoá ở Ý tưởng 2; Sóc báo trước “Ý tưởng 2: em tự viết ít nhất một chỗ nhé!”.
+  - B0: vườn trường bị từ chối bằng lời Sóc; chỗ của Ý tưởng 1 bị khoá ở Ý tưởng 2; Sóc báo trước “Ở ý tưởng 2, em tự nghĩ máy học từ gì nhé!”; ở B2 ý tưởng 2 thẻ dữ liệu chỉ hiện sau khi bấm “Cần gợi ý”.
   - Bảng trống khi bắt đầu ý tưởng 1 và 2 (B0, B1, cả ở 1000×540); B1 chỉ hiện miếng 1; quay lại B0 thì bảng trống; “Sửa lại” và “Sửa” ở Hồ sơ hiện đủ miếng.
   - Thẻ gợi ý: 3 thẻ cụm từ đầy đủ, chỉ hiện cho chỗ trống đang điền; thẻ ✘ ở B2 không điền.
   - Ý tưởng 1 chỉ dùng thẻ: không chặn. Ý tưởng 2 chỉ dùng thẻ: chặn kèm câu ví dụ và 4 nút “Sửa: …” (cao ≥ 44px); nút nhảy đúng chỗ trống, con trỏ ở cuối chữ. Lời giao việc B1–B3 của ý tưởng 2. Dấu “✎ lời em” hiện khi chữ khác thẻ, không hiện khi là thẻ. Trùng vấn đề thì chặn.

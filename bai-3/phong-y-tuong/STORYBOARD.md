@@ -76,7 +76,7 @@ Thời lượng gồm Phần A khoảng 8 phút, Phần B khoảng 15 phút và 
 
 ## Màn chào
 - **Tiêu đề:** "Hôm nay em là *nhà thiết kế*"
-- **Câu chính:** "Máy giống một bạn mới: phải cho xem ví dụ mới biết làm. Ý tưởng của em có 3 miếng ghép."
+- **Câu chính:** "Ở Bài 2, em đã dạy Mít bằng ảnh. Ý tưởng của em có 3 miếng ghép."
 - **Đích:** "Em sẽ ghép 2 ý tưởng của riêng em."
 - **Bảng:** 3 miếng trống có nhãn.
 - **Nút:** "Bắt đầu →"
@@ -158,11 +158,11 @@ Mỗi ý tưởng đi qua **B0 → B1 → B2 → B3 → B4**, cùng 3 câu hỏi
 - **Ý tưởng 2:**
   - Chỗ đã dùng cho Ý tưởng 1 bị khoá, hiện dấu ✓ (trình đọc màn hình đọc "đã dùng cho ý tưởng 1").
   - "Em tự nghĩ" dùng lại được.
-  - Sóc báo trước bước "tự làm": **"Ở ý tưởng 2, em tự viết ít nhất một chỗ nhé!"**
+  - Sóc báo trước bước "tự làm": **"Ở ý tưởng 2, em tự nghĩ máy học từ gì nhé!"**
 
 ### B1 · Ai gặp khó? (ghép miếng “Ai gặp khó?”)
 - **Khung câu:** "Bạn [ ___ ] gặp khó khi [ ___ ]."
-- **Giao việc:** Ý tưởng 1 (cùng làm): "Chạm thẻ hoặc tự gõ vào chỗ trống." · Ý tưởng 2 (tự làm), ở cả B1–B3: **"Chạm thẻ, rồi sửa bằng lời em."**
+- **Giao việc:** Ý tưởng 1 (cùng làm): "Chạm thẻ hoặc tự gõ vào chỗ trống." · Ý tưởng 2 (tự làm): B1, B3 như trên; B2 **"Lần này em tự nghĩ. Máy cần nhìn hay nghe gì?"**, không có thẻ sẵn, bí thì bấm "💡 Cần gợi ý" (bản chép Q5 ghi lại).
 - **Vì sao?** "Biết ai gặp khó thì máy mới giúp đúng."
 - Chỗ trống có chữ khác mọi thẻ gợi ý thì hiện dấu nhỏ **"✎ lời em"** ở góc (áp dụng cho mọi chỗ trống ở B1–B3 và C2–C3).
 - Chữ mờ trong chỗ trống đầu: "ví dụ trực lớp, đừng ghi tên thật". Chữ mờ không tính vào số tiếng.
@@ -285,7 +285,7 @@ Thẻ là cụm từ đầy đủ, không có "…". Mọi tổ hợp đều gh�
 - **Phiếu Q6 khi sao chép:** giữ tên chính thức kèm câu hỏi: Vấn đề (Ai gặp khó?) · Dữ liệu (Máy học từ gì?) · Kết quả (Máy giúp gì?) · Người sử dụng (Ai dùng?) · Cách dùng (Bạn ấy dùng lời máy gợi ý thế nào? Máy sai thì ai xem lại?). Trên Hồ sơ, học sinh thấy nhãn câu hỏi.
 
 ## Bản in giấy (`in-the-giay.html`)
-1. Hướng dẫn giáo viên (A → B → C, thời lượng). Phần B: ý tưởng 1 (cùng làm) có thể ghép toàn bằng thẻ; ý tưởng 2 (tự làm) em tự viết ít nhất một chỗ.
+1. Hướng dẫn giáo viên (A → B → C, thời lượng). Phần B: ý tưởng 1 (cùng làm) có thể ghép toàn bằng thẻ; ý tưởng 2 (tự làm) em tự nghĩ miếng "Máy học từ gì?", bí thì xin thẻ gợi ý.
 2. **Bảng ghép in được:** 3 miếng + miếng 4 + dòng cách dùng, có khung câu.
 3. **Phần A, thẻ cắt rời:** 3 câu A1, 5 thẻ A2, 3 thẻ A3, thẻ thử thách.
 4. **Phần B, thẻ cắt rời:** thẻ chỗ (kèm lời Sóc về vườn) và thẻ gợi ý cho từng chỗ trống.

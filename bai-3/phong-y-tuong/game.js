@@ -127,7 +127,7 @@
 
   /* ---------- Trạng thái ---------- */
   function blankParts() { return { who: '', hard: '', data: '', support: '' }; }
-  function blankIdea() { return { place: '', parts: blankParts(), problem: '', data: '', support: '', done: false }; }
+  function blankIdea() { return { place: '', parts: blankParts(), problem: '', data: '', support: '', done: false, hint: false }; }
   function fresh() {
     return {
       v: 2, view: '0', sound: false,
@@ -174,6 +174,7 @@
           idea.place = PLACE_IDS.includes(a.place) || a.place === 'cu' ? a.place : '';
           if (a.parts && typeof a.parts === 'object') Object.keys(idea.parts).forEach(k => { idea.parts[k] = str(a.parts[k], BLANK_MAX[k]); });
           idea.done = a.done === true && ideaFull(idea);
+          idea.hint = a.hint === true;
         } else {
           idea.place = ideaFull(idea) ? 'cu' : '';
           idea.done = ideaFull(idea);
@@ -684,7 +685,7 @@
     }
     const idea = curIdea();
     // Đổi chỗ thì ghép lại từ đầu (thẻ gợi ý theo chỗ mới). Phiếu Q5 được ghi lại khi em xong ý tưởng.
-    if (idea.place !== p.id) Object.assign(idea, { place: p.id, parts: blankParts(), problem: '', data: '', support: '', done: false });
+    if (idea.place !== p.id) Object.assign(idea, { place: p.id, parts: blankParts(), problem: '', data: '', support: '', done: false, hint: false });
     state.b.revise = false;
     wipe();
     showB(1);
@@ -705,7 +706,7 @@
   }
   function renderFrame(scene) {
     say(D.soc[scene] || '');
-    if (scene.startsWith('b')) $(scene + '-task').textContent = state.b.idea === 1 ? S.bOwn.task : S[scene].task;
+    if (scene.startsWith('b')) $(scene + '-task').textContent = scene === 'b2' && state.b.idea === 1 ? S.b2own.task : S[scene].task;
     if (scene === 'b3') $('b3-fix').hidden = true;
     if ($(scene + '-situation')) $(scene + '-situation').textContent = placeOf(curIdea()).situation;
     msg($(scene + '-feedback'), '');
@@ -728,6 +729,13 @@
     SCENE_BLANKS[scene].forEach(k => $('blank-' + k).classList.toggle('active', k === key));
     const box = $(scene + '-chips');
     box.setAttribute('aria-label', U.chipGroup + ' – ' + B.blankNames[key].replace(/^Chỗ trống: /, ''));
+    // Ý tưởng 2, miếng “Máy học từ gì?”: em tự nghĩ trước, thẻ chỉ hiện khi em xin gợi ý.
+    if (scene === 'b2' && state.b.idea === 1 && !curIdea().hint) {
+      const ask = el('button', { type: 'button', class: 'btn ghost small hint-btn', text: B.messages.hintBtn });
+      ask.addEventListener('click', () => { tick(); curIdea().hint = true; persist(); setActive(scene, key); focusEl(box.querySelector('.chip')); });
+      box.replaceChildren(el('span', { class: 'hint-note', text: B.messages.hintNote }), ask);
+      return;
+    }
     box.replaceChildren(...chipsFor(key).map((chip, n) => {
       const button = el('button', { type: 'button', class: 'chip', 'data-chip-for': key, 'data-chip': String(n) },
         el('span', { class: 'chip-mark', 'aria-hidden': 'true', text: '' }), document.createTextNode(chip.text));
@@ -842,18 +850,8 @@
     wipe(); showB(3);
   });
   $('b3-next').addEventListener('click', () => {
-    const idea = curIdea(), place = placeOf(idea);
-    // Ít nhất một chỗ trống là lời của em (khác mọi thẻ gợi ý của chỗ đó).
-    const own = ['who', 'hard', 'data', 'support'].some(k => {
-      const chips = (place.chips[k] || []).map(c => fold(typeof c === 'string' ? c : c.text));
-      return !chips.includes(fold(part(idea.parts[k], k)));
-    });
-    if (!own && state.b.idea === 1 && idea.place !== 'cu') {
-      msg($('b3-feedback'), B.messages.ownWords, false);
-      $('b3-fix').hidden = false;
-      focusEl($('b3-fix').querySelector('button'));
-      return;
-    }
+    const idea = curIdea();
+    // Ý tưởng 2 không còn luật “sửa một chỗ bằng lời mình”: em tự nghĩ miếng dữ liệu ở B2.
     const all = idea.problem + ' ' + idea.data + ' ' + idea.support;
     if (B.privacyWords.some(word => hasPhrase(all, word))) { nudge([B.messages.privacyAsk], () => { wipe(); showB(4); }, 'blank-support'); return; }
     wipe(); showB(4);
@@ -1044,7 +1042,10 @@
   const Q5_LABELS = BD.slots.slice(0, 3).map(slot => [slot.key, slot.label, slot.copy]);
   function q5Text() {
     const lines = [U.copyTitleQ5];
-    state.ideas.forEach((a, i) => lines.push('', `Ý tưởng ${i + 1}`, ...Q5_LABELS.map(([k, , copy]) => `• ${copy}: ${a[k]}`)));
+    state.ideas.forEach((a, i) => {
+      lines.push('', `Ý tưởng ${i + 1}`, ...Q5_LABELS.map(([k, , copy]) => `• ${copy}: ${a[k]}`));
+      if (i === 1) lines.push(a.hint ? B.messages.hintCopyUsed : B.messages.hintCopyOwn);
+    });
     lines.push('', U.copyFooter);
     return lines.join('\n');
   }

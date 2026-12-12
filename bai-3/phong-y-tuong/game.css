@@ -181,6 +181,8 @@ textarea[aria-invalid=true]{border-color:#b3261e;box-shadow:0 0 0 3px #f6c9c4}
 .blank-wrap .blank-box{min-width:0}
 .fix-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+.hint-note{flex-basis:100%;font-weight:700;color:var(--muted,#44525b)}
+.hint-btn{min-height:44px}
 .chip{min-height:44px;padding:6px 14px;border-radius:22px;border:2px dashed var(--acc);background:var(--tint);color:var(--ink);font-size:16px;font-weight:800;line-height:1.25;text-align:left;transition:transform .15s ease}
 .chip:hover,.chip:focus-visible{transform:translateY(-2px);background:#fff}
 .chip.no{border-style:solid;border-color:var(--warn-line);background:var(--warn-bg)}
