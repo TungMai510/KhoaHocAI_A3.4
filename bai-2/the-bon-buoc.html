@@ -1,0 +1,2009 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#23664b">
+  <title>Thẻ 4 bước dạy Mít · Bài 2 · Vườn học của Mít</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: Nunito;
+      src: url('fonts/nunito-regular.ttf') format('truetype');
+      font-weight: 400 600;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: Nunito;
+      src: url('fonts/nunito-extra-bold.ttf') format('truetype');
+      font-weight: 700 900;
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #234b3c;
+      --muted: #4b685c;
+      --green: #23664b;
+      --green-deep: #184a36;
+      --mint: #dff3e5;
+      --paper: #fffef6;
+      --yellow: #ffd66a;
+      --yellow-edge: #dcb854;
+      --blue-bg: #eef7fd;
+      --blue-line: #8ab8da;
+      --amber-bg: #fff8e4;
+      --amber-line: #e2be5f;
+      --rose-bg: #fff1ef;
+      --rose-line: #e49b8f;
+      --line: #c9dfc0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      background: #def2e5;
+      color: var(--ink);
+      font: 16px/1.45 Nunito, system-ui, -apple-system, sans-serif;
+      padding: 10px 14px 12px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .garden-world {
+      position: fixed;
+      inset: 0;
+      background: url('garden.svg') center bottom / cover no-repeat;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.92;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #c55d1d;
+      outline-offset: 2px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Compact garden header bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ffffff;
+      border-radius: 18px;
+      padding: 8px 12px;
+      box-shadow: 0 4px 14px rgba(35, 75, 60, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #fff4cf;
+      border: 2px solid var(--yellow-edge);
+      object-fit: cover;
+      object-position: center 15%;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 2px solid #cbe0be;
+      background: #f8fcf5;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step-pill:hover {
+      background: #edf8e8;
+      transform: translateY(-1px);
+    }
+
+    .step-pill .pill-num {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e3eedb;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .step-pill.is-active {
+      background: var(--yellow);
+      border-color: #d6a938;
+      color: #463208;
+      box-shadow: 0 2px 0 #d5ad43;
+    }
+
+    .step-pill.is-active .pill-num {
+      background: #ffffff;
+      color: #463208;
+    }
+
+    .step-pill.is-done {
+      background: #e4f6eb;
+      border-color: #6ab58b;
+      color: #19563b;
+    }
+
+    .step-pill.is-done .pill-num {
+      background: #2b8a5b;
+      color: #ffffff;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 11px;
+      border: 1.5px solid #bfd7ba;
+      background: #fffef7;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #eef8ea;
+    }
+
+    .icon-btn.is-muted {
+      background: #f4f6f4;
+      color: #63746c;
+      border-color: #ccd6d0;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Soc detective banner */
+    .soc-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 254, 246, 0.96);
+      border: 2px solid var(--yellow-edge);
+      border-radius: 18px;
+      padding: 9px 14px;
+      box-shadow: 0 3px 0 rgba(213, 173, 67, 0.35);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .soc-bar.is-good {
+      background: #edfbf2;
+      border-color: #5cb584;
+      box-shadow: 0 3px 0 rgba(92, 181, 132, 0.28);
+    }
+
+    .soc-bar.is-warn {
+      background: #fff7eb;
+      border-color: #df9140;
+      box-shadow: 0 3px 0 rgba(223, 145, 64, 0.28);
+    }
+
+    .soc-portrait {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+    }
+
+    .soc-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .soc-tag {
+      display: inline-block;
+      padding: 1px 8px;
+      margin-right: 6px;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: #463208;
+      font-size: 12px;
+      font-weight: 900;
+      vertical-align: 1px;
+    }
+
+    .soc-bar.is-good .soc-tag {
+      background: #2b8a5b;
+      color: #ffffff;
+    }
+
+    .soc-bar.is-warn .soc-tag {
+      background: #d97724;
+      color: #ffffff;
+    }
+
+    /* Stage container */
+    .stage {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage.is-active {
+      display: flex;
+      animation: fadeUp 0.22s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Stage 1: 2x2 3D flip cards */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .flip-card {
+      position: relative;
+      height: 236px;
+      perspective: 1100px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      width: 100%;
+      border-radius: 20px;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 0.9, 0.32, 1);
+      border-radius: 20px;
+    }
+
+    .flip-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      box-shadow: 0 5px 0 #d4e3cb;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .flip-card:hover .flip-front {
+      border-color: #84b896;
+    }
+
+    .flip-card.is-seen .flip-front {
+      border-color: #6ab58b;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #fffdf4 0%, #f1faee 100%);
+      border-color: #6ab58b;
+      padding: 14px 16px;
+      justify-content: space-between;
+    }
+
+    .card-art-wrap {
+      position: relative;
+      height: 122px;
+      width: 100%;
+      background: #e5f3df;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .card-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .step-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 2px solid #d5a938;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: #463208;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .role-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .role-badge.is-label {
+      background: #fff5ce;
+      color: #634606;
+    }
+
+    .role-badge.is-train {
+      background: #dcf1fd;
+      color: #164e78;
+    }
+
+    .role-badge.is-ai {
+      background: #dff7e9;
+      color: #16593a;
+    }
+
+    .role-badge.is-test {
+      background: #ffe9d2;
+      color: #7b3e0a;
+    }
+
+    .seen-mark {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2b8a5b;
+      color: #ffffff;
+      display: none;
+      place-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .flip-card.is-seen .seen-mark {
+      display: grid;
+    }
+
+    .card-body {
+      padding: 10px 14px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .flip-cue {
+      font-size: 12px;
+      font-weight: 800;
+      color: #4f7b68;
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      margin: 4px 0 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #2f5444;
+      line-height: 1.35;
+    }
+
+    .back-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1.5px dashed #bfd8b7;
+      padding-bottom: 8px;
+    }
+
+    .back-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .back-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 1.5px solid #d5a938;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #463208;
+      flex-shrink: 0;
+    }
+
+    .back-rule {
+      margin: 8px 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: #1f4435;
+    }
+
+    .back-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #cbe0be;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #2c5b46;
+    }
+
+    /* Footer CTA row */
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      padding: 8px 14px;
+    }
+
+    .progress-note {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 7px 16px;
+      border-radius: 13px;
+      font-size: 14.5px;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #ffffff;
+      border: 2px solid var(--green-deep);
+      box-shadow: 0 3px 0 var(--green-deep);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1c573f;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary.is-ready {
+      background: #237451;
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%,
+      100% {
+        box-shadow: 0 3px 0 var(--green-deep), 0 0 0 0 rgba(43, 138, 91, 0.35);
+      }
+      50% {
+        box-shadow: 0 3px 0 var(--green-deep), 0 0 0 8px rgba(43, 138, 91, 0);
+      }
+    }
+
+    .btn-secondary {
+      background: #fff8dc;
+      color: #533e10;
+      border: 2px solid #dcb854;
+      box-shadow: 0 3px 0 #d1a93f;
+    }
+
+    .btn-secondary:hover {
+      background: #ffefba;
+      transform: translateY(-1px);
+    }
+
+    /* Stage 2: Order 4 steps */
+    .panel {
+      background: rgba(255, 254, 246, 0.96);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: 0 5px 0 #d4e3cb;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .panel-hint {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .slots-track {
+      display: grid;
+      grid-template-columns: 1fr 20px 1fr 20px 1fr 20px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .track-chevron {
+      display: grid;
+      place-items: center;
+      color: #6a9a7d;
+    }
+
+    .order-slot {
+      min-height: 158px;
+      border: 2.5px dashed #9fc4a2;
+      border-radius: 16px;
+      background: #f5fbf2;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+
+    .order-slot.is-over {
+      border-color: var(--green);
+      background: #e1f5e8;
+      transform: scale(1.02);
+    }
+
+    .order-slot.is-filled {
+      border-style: solid;
+      border-color: #7db48f;
+      background: #ffffff;
+      padding: 6px;
+    }
+
+    .order-slot.is-correct {
+      border-color: #2b8a5b;
+      background: #eafaf0;
+      box-shadow: 0 3px 0 #9cd6b5;
+    }
+
+    .order-slot.is-wrong {
+      border-color: #d97724;
+      background: #fff4e8;
+      box-shadow: 0 3px 0 #eab482;
+    }
+
+    .slot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e3f0dc;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .slot-empty-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #648274;
+    }
+
+    .mini-deck {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      min-height: 146px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #edf6ea;
+      border: 1.5px solid #cde0c5;
+    }
+
+    .mini-card {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid #b8d3ae;
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      box-shadow: 0 3px 0 #cde0c5;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mini-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--green);
+    }
+
+    .mini-card.is-dragging {
+      opacity: 0.5;
+    }
+
+    .mini-card img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .mini-card-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.2;
+    }
+
+    .mini-card-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .slot-status {
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .order-slot.is-correct .slot-status {
+      background: #2b8a5b;
+      color: #ffffff;
+    }
+
+    .order-slot.is-wrong .slot-status {
+      background: #d97724;
+      color: #ffffff;
+    }
+
+    /* Stage 3: Sort photo cards */
+    .sort-deck {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sort-card {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid #bfd8b7;
+      border-radius: 16px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      box-shadow: 0 4px 0 #d0e1c9;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sort-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--green);
+    }
+
+    .sort-card.is-selected {
+      border-color: #d08b1b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(255, 214, 106, 0.7), 0 4px 0 #d5ad43;
+      transform: translateY(-2px);
+    }
+
+    .sort-card.is-shake {
+      animation: shake 0.38s ease;
+      border-color: #d97724;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .sort-thumb-wrap {
+      position: relative;
+      height: 106px;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #eef6eb;
+    }
+
+    .sort-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .file-pill {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(31, 61, 49, 0.88);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .sort-card-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .baskets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .basket {
+      min-height: 168px;
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      border: 2.5px dashed;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-style 0.15s ease;
+    }
+
+    .basket[data-bin="train"] {
+      background: var(--blue-bg);
+      border-color: var(--blue-line);
+    }
+
+    .basket[data-bin="test"] {
+      background: var(--amber-bg);
+      border-color: var(--amber-line);
+    }
+
+    .basket[data-bin="careful"] {
+      background: var(--rose-bg);
+      border-color: var(--rose-line);
+    }
+
+    .basket.is-target {
+      border-style: solid;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(35, 75, 60, 0.12);
+    }
+
+    .basket.is-over {
+      border-style: solid;
+      transform: scale(1.02);
+    }
+
+    .basket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .basket-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .basket[data-bin="train"] .basket-title { color: #194d74; }
+    .basket[data-bin="test"] .basket-title { color: #6e4808; }
+    .basket[data-bin="careful"] .basket-title { color: #7b3027; }
+
+    .basket-sub {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #465d53;
+    }
+
+    .basket-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .sorted-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #6ab58b;
+      border-radius: 12px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      animation: fadeUp 0.2s ease;
+    }
+
+    .sorted-chip img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .sorted-check {
+      margin-left: auto;
+      color: #2b8a5b;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Celebration screen */
+    .celebrate {
+      display: none;
+      align-items: center;
+      gap: 18px;
+      background: linear-gradient(145deg, #fffdf4 0%, #e7f9ed 100%);
+      border: 2.5px solid #5cb584;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 0 #bfe3cc;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .celebrate.is-visible {
+      display: flex;
+    }
+
+    .celebrate-art {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .celebrate-art img {
+      height: 118px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+    }
+
+    .celebrate-body h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .celebrate-list {
+      margin: 8px 0 12px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .celebrate-list li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #1f4b39;
+    }
+
+    .badge-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2b8a5b;
+      color: #ffffff;
+      display: inline-grid;
+      place-items: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .celebrate-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .moodle-cue {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1d573d;
+      background: #dff5e6;
+      border: 1.5px solid #8acaa2;
+      border-radius: 12px;
+      padding: 7px 12px;
+    }
+
+    @media (max-width: 760px) {
+      .flip-grid,
+      .sort-deck {
+        grid-template-columns: 1fr;
+      }
+
+      .flip-card {
+        height: 244px;
+      }
+
+      .slots-track {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .track-chevron {
+        display: none;
+      }
+
+      .mini-deck {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .baskets-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .celebrate {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .celebrate-actions {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="garden-world" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-avatar" src="assets/soc-cutout.png" alt="Sóc thám tử">
+        <div>
+          <h1 class="brand-title">Thẻ 4 bước dạy Mít</h1>
+          <span class="brand-sub">Bài 2 · Tự khám phá 5 phút cùng Sóc thám tử</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <nav class="stepper" aria-label="Các chặng khám phá">
+          <button type="button" class="step-pill is-active" data-stage-btn="1" aria-current="step">
+            <span class="pill-num">1</span>Lật 4 thẻ
+          </button>
+          <button type="button" class="step-pill" data-stage-btn="2">
+            <span class="pill-num">2</span>Xếp thứ tự
+          </button>
+          <button type="button" class="step-pill" data-stage-btn="3">
+            <span class="pill-num">3</span>Phân loại ảnh
+          </button>
+        </nav>
+
+        <button type="button" class="icon-btn" id="btnSound" aria-pressed="false" title="Bật hoặc tắt âm thanh">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="soundLabel">Âm thanh</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnResetAll" title="Làm lại từ đầu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Làm lại</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="soc-bar" id="socBar" role="status" aria-live="polite">
+      <img class="soc-portrait" src="assets/soc-cutout.png" alt="Sóc thám tử">
+      <div class="soc-text" id="socMessage">
+        <span class="soc-tag">Sóc nhắc</span>Hãy bấm vào từng thẻ để xem quy tắc dạy Mít và cách phân biệt ảnh học với ảnh thử nhé.
+      </div>
+    </div>
+
+    <!-- STAGE 1: Flip 4 Cards -->
+    <section class="stage is-active" id="stage1" aria-label="Chặng 1: Lật 4 thẻ bước">
+      <div class="flip-grid">
+        <button type="button" class="flip-card" data-step="1" aria-pressed="false">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="card-art-wrap">
+                <img class="card-art" src="assets/cards/step-1-dat-ten.jpg" alt="Minh họa bước Đặt tên hai nhóm">
+                <span class="step-badge">1</span>
+                <span class="role-badge is-label">Chuẩn bị nhãn</span>
+                <span class="seen-mark" aria-hidden="true">✓</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title-row">
+                  <h2 class="card-title">Đặt tên</h2>
+                  <span class="flip-cue">Bấm để lật ↻</span>
+                </div>
+                <p class="card-desc">Chọn hai nhóm, ví dụ Hoa cúc và Hoa hướng dương.</p>
+              </div>
+            </div>
+            <div class="flip-face flip-back">
+              <div>
+                <div class="back-head">
+                  <h2 class="back-title"><span class="back-num">1</span>Đặt tên nhóm rõ ràng</h2>
+                  <span class="flip-cue">Bấm để quay lại ↺</span>
+                </div>
+                <p class="back-rule">Nhãn là tên gọi của mỗi nhóm, ví dụ Hoa cúc và Hoa hướng dương. Đặt tên rõ ràng để không bị nhầm khay.</p>
+              </div>
+              <div class="back-tip">
+                <span>Mỗi lượt dạy Mít chọn đúng 2 nhóm khác nhau.</span>
+                <span>Bước 1</span>
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="flip-card" data-step="2" aria-pressed="false">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="card-art-wrap">
+                <img class="card-art" src="assets/cards/step-2-xep-anh.jpg" alt="Minh họa bước Xếp ảnh vào khay">
+                <span class="step-badge">2</span>
+                <span class="role-badge is-train">Dùng ảnh học</span>
+                <span class="seen-mark" aria-hidden="true">✓</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title-row">
+                  <h2 class="card-title">Xếp ảnh</h2>
+                  <span class="flip-cue">Bấm để lật ↻</span>
+                </div>
+                <p class="card-desc">Thêm ít nhất 3 ảnh đúng vào mỗi khay.</p>
+              </div>
+            </div>
+            <div class="flip-face flip-back">
+              <div>
+                <div class="back-head">
+                  <h2 class="back-title"><span class="back-num">2</span>Xếp ảnh vào đúng khay</h2>
+                  <span class="flip-cue">Bấm để quay lại ↺</span>
+                </div>
+                <p class="back-rule">Cho ít nhất 3 ảnh rõ, nhiều góc vào mỗi khay. Chỉ dùng ảnh mẫu hoặc chụp đồ vật, không chụp mặt bạn.</p>
+              </div>
+              <div class="back-tip">
+                <span>Đây là ảnh dùng để dạy Mít học.</span>
+                <span>Bước 2</span>
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="flip-card" data-step="3" aria-pressed="false">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="card-art-wrap">
+                <img class="card-art" src="assets/cards/step-3-day-mit.jpg" alt="Minh họa bước Bấm Dạy Mít học">
+                <span class="step-badge">3</span>
+                <span class="role-badge is-ai">Máy tự học</span>
+                <span class="seen-mark" aria-hidden="true">✓</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title-row">
+                  <h2 class="card-title">Dạy Mít</h2>
+                  <span class="flip-cue">Bấm để lật ↻</span>
+                </div>
+                <p class="card-desc">Bấm nút Dạy Mít học rồi đợi máy sẵn sàng.</p>
+              </div>
+            </div>
+            <div class="flip-face flip-back">
+              <div>
+                <div class="back-head">
+                  <h2 class="back-title"><span class="back-num">3</span>Bấm Dạy Mít học</h2>
+                  <span class="flip-cue">Bấm để quay lại ↺</span>
+                </div>
+                <p class="back-rule">Bấm Dạy Mít học rồi đợi máy sẵn sàng. Mít xem các ảnh trong khay để ghi nhớ đặc điểm từng nhóm.</p>
+              </div>
+              <div class="back-tip">
+                <span>Nếu mới sửa ảnh trong khay, nhớ dạy lại.</span>
+                <span>Bước 3</span>
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <button type="button" class="flip-card" data-step="4" aria-pressed="false">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="card-art-wrap">
+                <img class="card-art" src="assets/cards/step-4-thu-tai.jpg" alt="Minh họa bước Thử tài bằng ảnh mới">
+                <span class="step-badge">4</span>
+                <span class="role-badge is-test">Dùng ảnh thử mới</span>
+                <span class="seen-mark" aria-hidden="true">✓</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title-row">
+                  <h2 class="card-title">Thử tài</h2>
+                  <span class="flip-cue">Bấm để lật ↻</span>
+                </div>
+                <p class="card-desc">Thử ảnh mới chưa bỏ vào khay và kiểm tra lại.</p>
+              </div>
+            </div>
+            <div class="flip-face flip-back">
+              <div>
+                <div class="back-head">
+                  <h2 class="back-title"><span class="back-num">4</span>Thử bằng ảnh mới thật</h2>
+                  <span class="flip-cue">Bấm để quay lại ↺</span>
+                </div>
+                <p class="back-rule">Dùng ảnh mới chưa bỏ vào khay. Đổi tên tệp không làm ảnh cũ thành ảnh mới. Gặp Hoa hồng lạ, em luôn nhìn ảnh thật để kiểm tra.</p>
+              </div>
+              <div class="back-tip">
+                <span>Đây là bước kiểm tra bằng ảnh mới.</span>
+                <span>Bước 4</span>
+              </div>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <div class="stage-footer">
+        <span class="progress-note" id="flipCounter">Đã lật 0/4 thẻ bước</span>
+        <button type="button" class="btn-primary" id="btnToStage2">Sang bước 2: Xếp thứ tự</button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: Arrange 4 steps in correct sequence -->
+    <section class="stage" id="stage2" aria-label="Chặng 2: Xếp đúng thứ tự 4 bước">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Xếp lại 4 bước từ trái sang phải</h2>
+          <span class="panel-hint">Kéo thẻ hoặc bấm vào thẻ để xếp, bấm vào ô đã xếp để lấy ra</span>
+        </div>
+
+        <div class="slots-track" id="slotsTrack">
+          <div class="order-slot" data-slot="0" tabindex="0" aria-label="Ô Bước 1">
+            <span class="slot-label">Bước 1</span>
+            <span class="slot-empty-text">Thả hoặc bấm thẻ</span>
+          </div>
+          <div class="track-chevron" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <div class="order-slot" data-slot="1" tabindex="0" aria-label="Ô Bước 2">
+            <span class="slot-label">Bước 2</span>
+            <span class="slot-empty-text">Thả hoặc bấm thẻ</span>
+          </div>
+          <div class="track-chevron" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <div class="order-slot" data-slot="2" tabindex="0" aria-label="Ô Bước 3">
+            <span class="slot-label">Bước 3</span>
+            <span class="slot-empty-text">Thả hoặc bấm thẻ</span>
+          </div>
+          <div class="track-chevron" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <div class="order-slot" data-slot="3" tabindex="0" aria-label="Ô Bước 4">
+            <span class="slot-label">Bước 4</span>
+            <span class="slot-empty-text">Thả hoặc bấm thẻ</span>
+          </div>
+        </div>
+
+        <div class="mini-deck" id="miniDeck" aria-label="Kho thẻ bước cần xếp"></div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="controls">
+          <button type="button" class="btn-secondary" id="btnResetOrder">Xếp lại</button>
+          <span class="progress-note" id="orderNote">Đã đặt 0/4 bước</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-primary" id="btnCheckOrder" disabled>Kiểm tra thứ tự</button>
+          <button type="button" class="btn-primary is-ready" id="btnToStage3" hidden>Sang bước 3: Phân loại ảnh</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: Classify train vs test vs invalid/human-check -->
+    <section class="stage" id="stage3" aria-label="Chặng 3: Phân loại Ảnh học hay Ảnh thử">
+      <div class="panel" id="sortBoard">
+        <div class="panel-head">
+          <h2 class="panel-title">Đưa 4 tấm ảnh vào đúng giỏ</h2>
+          <span class="panel-hint">Kéo thẻ vào giỏ, hoặc bấm chọn 1 thẻ rồi bấm vào giỏ</span>
+        </div>
+
+        <div class="sort-deck" id="sortDeck" aria-label="Các thẻ tình huống cần phân loại"></div>
+
+        <div class="baskets-grid" id="basketsGrid">
+          <div class="basket" data-bin="train" tabindex="0" role="button" aria-label="Giỏ Ảnh để dạy">
+            <div class="basket-head">
+              <h3 class="basket-title">Ảnh để dạy</h3>
+            </div>
+            <p class="basket-sub">Dùng ở Bước 2 (Xếp vào khay)</p>
+            <div class="basket-items"></div>
+          </div>
+
+          <div class="basket" data-bin="test" tabindex="0" role="button" aria-label="Giỏ Ảnh để thử mới">
+            <div class="basket-head">
+              <h3 class="basket-title">Ảnh để thử mới</h3>
+            </div>
+            <p class="basket-sub">Dùng ở Bước 4 (Chưa có trong khay)</p>
+            <div class="basket-items"></div>
+          </div>
+
+          <div class="basket" data-bin="careful" tabindex="0" role="button" aria-label="Giỏ Không hợp lệ hoặc Cần nhìn mắt thật">
+            <div class="basket-head">
+              <h3 class="basket-title">Không hợp lệ / Nhìn mắt thật</h3>
+            </div>
+            <p class="basket-sub">Ảnh cũ đổi tên hoặc ảnh lạ ngoài nhóm</p>
+            <div class="basket-items"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="celebrate" id="celebrateBox">
+        <div class="celebrate-art">
+          <img src="assets/soc-cutout.png" alt="Sóc thám tử chúc mừng">
+          <img src="assets/mit-proud.png" alt="Robot Mít vui mừng">
+        </div>
+        <div class="celebrate-body">
+          <h2>Tuyệt vời! Em đã sẵn sàng dạy Mít</h2>
+          <ul class="celebrate-list">
+            <li><span class="badge-dot">✓</span>Nhớ đúng 4 bước: Đặt tên, Xếp ảnh, Dạy Mít, Thử tài</li>
+            <li><span class="badge-dot">✓</span>Phân biệt rõ ảnh học trong khay với ảnh thử mới</li>
+            <li><span class="badge-dot">✓</span>Nhớ không chụp mặt bạn và luôn nhìn mắt thật với ảnh lạ</li>
+          </ul>
+          <div class="celebrate-actions" id="celebrateActions">
+            <button type="button" class="btn-secondary" id="btnPlayAgain">Làm lại từ đầu</button>
+            <span class="moodle-cue" id="moodleCue">Em đã sẵn sàng! Bấm Next ở cuối trang Moodle để sang Mục 02 nhé.</span>
+            <a class="btn-primary" id="standaloneLink" href="index.html" hidden>Mở Vườn học của Mít</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer" id="sortFooter">
+        <span class="progress-note" id="sortCounter">Đã phân loại 0/4 tình huống</span>
+        <button type="button" class="btn-secondary" id="btnResetSort">Làm lại chặng 3</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="sound.js"></script>
+  <script>
+    'use strict';
+
+    (() => {
+      const STEP_CARDS = [
+        { id: 1, title: 'Đặt tên', sub: 'Chọn 2 nhóm', img: 'assets/cards/step-1-dat-ten.jpg' },
+        { id: 2, title: 'Xếp ảnh', sub: 'Cho ảnh vào khay', img: 'assets/cards/step-2-xep-anh.jpg' },
+        { id: 3, title: 'Dạy Mít', sub: 'Bấm nút học', img: 'assets/cards/step-3-day-mit.jpg' },
+        { id: 4, title: 'Thử tài', sub: 'Thử bằng ảnh mới', img: 'assets/cards/step-4-thu-tai.jpg' }
+      ];
+
+      const SORT_ITEMS = [
+        {
+          id: 'train-daisy',
+          label: '3 ảnh hoa cúc xếp vào khay học',
+          img: 'samples/daisy-train-01.jpg',
+          pill: '',
+          bin: 'train',
+          rightMsg: 'Chính xác! Bộ ảnh đưa vào khay ở Bước 2 là ảnh dùng để dạy Mít.',
+          wrongMsg: 'Nhìn kỹ nhé: đây là ảnh xếp vào khay ở Bước 2 nên thuộc giỏ Ảnh để dạy.'
+        },
+        {
+          id: 'test-daisy',
+          label: 'Ảnh hoa cúc mới chưa bỏ vào khay',
+          img: 'samples/daisy-test-09.jpg',
+          pill: '',
+          bin: 'test',
+          rightMsg: 'Đúng rồi! Ảnh chưa từng bỏ vào khay mới dùng để thử tài Mít ở Bước 4.',
+          wrongMsg: 'Thử nghĩ lại nha: ảnh hoa cúc mới chưa bỏ vào khay thuộc giỏ Ảnh để thử mới.'
+        },
+        {
+          id: 'renamed-copy',
+          label: 'Ảnh cũ trong khay nhưng đổi tên tệp',
+          img: 'samples/daisy-train-02.jpg',
+          pill: 'doi_ten.jpg',
+          bin: 'careful',
+          rightMsg: 'Chuẩn luôn! Đổi tên tệp không biến ảnh cũ thành ảnh mới nên không hợp lệ để thử.',
+          wrongMsg: 'Cẩn thận bị lừa nhé! Ảnh cũ chỉ đổi tên tệp vẫn là ảnh trùng, đưa vào giỏ Không hợp lệ.'
+        },
+        {
+          id: 'outside-rose',
+          label: 'Ảnh Hoa hồng lạ ngoài hai nhóm đã học',
+          img: 'samples/roses-outside-01.jpg',
+          pill: '',
+          bin: 'careful',
+          rightMsg: 'Xuất sắc! Gặp Hoa hồng lạ, Mít chỉ biết 2 nhóm cũ nên em luôn nhìn mắt thật để kiểm tra.',
+          wrongMsg: 'Chú ý nè: Mít chưa học Hoa hồng nên em cần đưa vào giỏ Không hợp lệ / Nhìn mắt thật.'
+        }
+      ];
+
+      const state = {
+        stage: 1,
+        flippedCount: 0,
+        seen: new Set(),
+        stageDone: { 1: false, 2: false, 3: false },
+        slots: [null, null, null, null],
+        orderChecked: false,
+        orderLocked: false,
+        selectedSortId: null,
+        sorted: {},
+        draggingMiniId: null,
+        draggingSortId: null
+      };
+
+      const socBar = document.getElementById('socBar');
+      const socMessage = document.getElementById('socMessage');
+      const stageEls = {
+        1: document.getElementById('stage1'),
+        2: document.getElementById('stage2'),
+        3: document.getElementById('stage3')
+      };
+      const pillEls = [...document.querySelectorAll('[data-stage-btn]')];
+
+      function playSound(name) {
+        try {
+          window.MitSound?.play(name);
+        } catch {}
+      }
+
+      function setSoc(msg, tone = 'normal', tagText = 'Sóc nhắc') {
+        socBar.classList.remove('is-good', 'is-warn');
+        if (tone === 'good') socBar.classList.add('is-good');
+        if (tone === 'warn') socBar.classList.add('is-warn');
+        socMessage.innerHTML = `<span class="soc-tag">${tagText}</span>${msg}`;
+      }
+
+      function refreshStepper() {
+        pillEls.forEach((btn) => {
+          const s = Number(btn.dataset.stageBtn);
+          btn.classList.toggle('is-active', s === state.stage);
+          btn.classList.toggle('is-done', state.stageDone[s] && s !== state.stage);
+          if (s === state.stage) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+        });
+      }
+
+      function goStage(nextStage) {
+        state.stage = nextStage;
+        Object.entries(stageEls).forEach(([k, el]) => {
+          el.classList.toggle('is-active', Number(k) === nextStage);
+        });
+        refreshStepper();
+        if (nextStage === 1) {
+          setSoc('Hãy bấm vào từng thẻ để xem quy tắc dạy Mít và cách phân biệt ảnh học với ảnh thử nhé.');
+        } else if (nextStage === 2) {
+          setSoc('Kéo hoặc bấm chọn 4 thẻ để xếp đúng thứ tự từ Bước 1 đến Bước 4 nhé.');
+        } else if (nextStage === 3) {
+          if (Object.keys(state.sorted).length === SORT_ITEMS.length) {
+            setSoc('Em đã hoàn thành cả 3 chặng! Giờ mình sẵn sàng sang Mục 02 thực hành với Mít rồi.', 'good', 'Hoàn thành');
+          } else {
+            setSoc('Bấm chọn 1 thẻ ảnh rồi bấm vào đúng giỏ, hoặc kéo thẳng thẻ vào giỏ nhé.');
+          }
+        }
+      }
+
+      pillEls.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playSound('pop');
+          goStage(Number(btn.dataset.stageBtn));
+        });
+      });
+
+      /* Sound toggle */
+      const btnSound = document.getElementById('btnSound');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+      const soundLabel = document.getElementById('soundLabel');
+
+      btnSound.addEventListener('click', () => {
+        const nextMuted = !(window.MitSound?.isMuted?.() ?? false);
+        window.MitSound?.setMuted?.(nextMuted);
+        btnSound.classList.toggle('is-muted', nextMuted);
+        btnSound.setAttribute('aria-pressed', String(nextMuted));
+        soundIconOn.hidden = nextMuted;
+        soundIconOff.hidden = !nextMuted;
+        soundLabel.textContent = nextMuted ? 'Đã tắt tiếng' : 'Âm thanh';
+        if (!nextMuted) playSound('pop');
+      });
+
+      /* STAGE 1: Flip cards */
+      const flipCards = [...document.querySelectorAll('.flip-card')];
+      const flipCounter = document.getElementById('flipCounter');
+      const btnToStage2 = document.getElementById('btnToStage2');
+
+      const STEP_HINTS = {
+        1: 'Bước 1 là Đặt tên: đặt tên hai nhóm rõ ràng để không xếp nhầm khay.',
+        2: 'Bước 2 là Xếp ảnh: bỏ ảnh mẫu vào khay để dạy Mít, không chụp mặt bạn nhé.',
+        3: 'Bước 3 là Dạy Mít: bấm nút Dạy Mít học để máy học đặc điểm từ ảnh trong khay.',
+        4: 'Bước 4 là Thử tài: luôn dùng ảnh mới chưa bỏ vào khay và kiểm tra lại bằng mắt thật.'
+      };
+
+      flipCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const stepId = Number(card.dataset.step);
+          const nowFlipped = card.classList.toggle('is-flipped');
+          card.setAttribute('aria-pressed', String(nowFlipped));
+          playSound('pop');
+
+          if (nowFlipped) {
+            const firstTime = !state.seen.has(stepId);
+            state.seen.add(stepId);
+            card.classList.add('is-seen');
+            flipCounter.textContent = `Đã lật ${state.seen.size}/4 thẻ bước`;
+            if (state.seen.size === 4 && !state.stageDone[1]) {
+              state.stageDone[1] = true;
+              btnToStage2.classList.add('is-ready');
+              refreshStepper();
+              playSound('done');
+              setSoc('Tuyệt lắm! Em đã xem hết 4 thẻ. Bấm Sang bước 2 để thử xếp lại thứ tự nha.', 'good', 'Rất tốt');
+            } else if (firstTime || nowFlipped) {
+              setSoc(STEP_HINTS[stepId]);
+            }
+          } else {
+            setSoc('Em có thể lật lại thẻ bất kỳ hoặc bấm Sang bước 2 để thử xếp thứ tự.');
+          }
+        });
+      });
+
+      btnToStage2.addEventListener('click', () => {
+        playSound('step');
+        goStage(2);
+      });
+
+      /* STAGE 2: Sequence builder (Drag & Drop + Click-to-place) */
+      const slotEls = [...document.querySelectorAll('.order-slot')];
+      const miniDeckEl = document.getElementById('miniDeck');
+      const orderNoteEl = document.getElementById('orderNote');
+      const btnCheckOrder = document.getElementById('btnCheckOrder');
+      const btnResetOrder = document.getElementById('btnResetOrder');
+      const btnToStage3 = document.getElementById('btnToStage3');
+
+      function shuffleNotSolved(items) {
+        const arr = [...items];
+        do {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+        } while (arr.every((x, idx) => x.id === idx + 1));
+        return arr;
+      }
+
+      let deckOrder = shuffleNotSolved(STEP_CARDS);
+
+      function makeMiniCard(stepObj, inSlotIndex = null) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-card';
+        btn.draggable = !state.orderLocked;
+        btn.dataset.stepId = String(stepObj.id);
+        btn.innerHTML = `
+          <img src="${stepObj.img}" alt="${stepObj.title}">
+          <span class="mini-card-title">${stepObj.title}</span>
+          <span class="mini-card-sub">${stepObj.sub}</span>
+        `;
+
+        btn.addEventListener('dragstart', (e) => {
+          if (state.orderLocked) {
+            e.preventDefault();
+            return;
+          }
+          state.draggingMiniId = stepObj.id;
+          btn.classList.add('is-dragging');
+          e.dataTransfer?.setData('text/plain', String(stepObj.id));
+        });
+
+        btn.addEventListener('dragend', () => {
+          btn.classList.remove('is-dragging');
+          state.draggingMiniId = null;
+        });
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.orderLocked) return;
+          if (inSlotIndex !== null) {
+            state.slots[inSlotIndex] = null;
+            state.orderChecked = false;
+            playSound('pop');
+            renderStage2();
+          } else {
+            const emptyIdx = state.slots.findIndex((x) => x === null);
+            if (emptyIdx !== -1) {
+              placeInSlot(stepObj.id, emptyIdx);
+            }
+          }
+        });
+
+        return btn;
+      }
+
+      function placeInSlot(stepId, targetSlotIdx) {
+        if (state.orderLocked) return;
+        const oldIdx = state.slots.indexOf(stepId);
+        const displaced = state.slots[targetSlotIdx];
+        if (oldIdx !== -1) {
+          state.slots[oldIdx] = displaced ?? null;
+        }
+        state.slots[targetSlotIdx] = stepId;
+        state.orderChecked = false;
+        playSound('pop');
+        renderStage2();
+      }
+
+      function renderStage2() {
+        const placedIds = new Set(state.slots.filter((x) => x !== null));
+        const filledCount = placedIds.size;
+
+        slotEls.forEach((slotEl, idx) => {
+          slotEl.classList.remove('is-filled', 'is-correct', 'is-wrong');
+          const stepId = state.slots[idx];
+          if (stepId === null) {
+            slotEl.innerHTML = `
+              <span class="slot-label">Bước ${idx + 1}</span>
+              <span class="slot-empty-text">Thả hoặc bấm thẻ</span>
+            `;
+            return;
+          }
+
+          const stepObj = STEP_CARDS.find((s) => s.id === stepId);
+          slotEl.classList.add('is-filled');
+          slotEl.innerHTML = `<span class="slot-label">Bước ${idx + 1}</span>`;
+          slotEl.appendChild(makeMiniCard(stepObj, idx));
+
+          if (state.orderChecked) {
+            const isRight = stepId === idx + 1;
+            slotEl.classList.add(isRight ? 'is-correct' : 'is-wrong');
+            const badge = document.createElement('span');
+            badge.className = 'slot-status';
+            badge.textContent = isRight ? 'Đúng vị trí' : 'Bấm để đổi';
+            slotEl.appendChild(badge);
+          }
+        });
+
+        miniDeckEl.innerHTML = '';
+        deckOrder.forEach((stepObj) => {
+          if (!placedIds.has(stepObj.id)) {
+            miniDeckEl.appendChild(makeMiniCard(stepObj, null));
+          }
+        });
+        if (filledCount === 4) {
+          miniDeckEl.innerHTML = '<div style="grid-column:1/-1;display:grid;place-items:center;font-weight:800;color:#4b685c;font-size:14.5px;">Em đã xếp đủ 4 thẻ. Bấm Kiểm tra thứ tự để Sóc chấm nhé.</div>';
+        }
+
+        orderNoteEl.textContent = `Đã đặt ${filledCount}/4 bước`;
+        btnCheckOrder.disabled = filledCount < 4 || state.orderLocked;
+        btnCheckOrder.hidden = state.orderLocked;
+        btnToStage3.hidden = !state.orderLocked;
+      }
+
+      slotEls.forEach((slotEl, idx) => {
+        slotEl.addEventListener('dragover', (e) => {
+          if (state.orderLocked) return;
+          e.preventDefault();
+          slotEl.classList.add('is-over');
+        });
+        slotEl.addEventListener('dragleave', () => {
+          slotEl.classList.remove('is-over');
+        });
+        slotEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          slotEl.classList.remove('is-over');
+          const raw = e.dataTransfer?.getData('text/plain');
+          const id = state.draggingMiniId || Number(raw);
+          if (id) placeInSlot(id, idx);
+        });
+      });
+
+      btnCheckOrder.addEventListener('click', () => {
+        if (state.slots.some((x) => x === null)) return;
+        state.orderChecked = true;
+        const wrongSlots = [];
+        state.slots.forEach((id, idx) => {
+          if (id !== idx + 1) wrongSlots.push(idx + 1);
+        });
+
+        if (wrongSlots.length === 0) {
+          state.orderLocked = true;
+          state.stageDone[2] = true;
+          refreshStepper();
+          playSound('happy');
+          setSoc('Chuẩn 100%! Thứ tự đúng là Đặt tên, Xếp ảnh, Dạy Mít rồi mới Thử tài.', 'good', 'Chính xác');
+        } else {
+          playSound('oops');
+          setSoc(`Ô Bước ${wrongSlots.join(', ')} chưa đúng thứ tự. Bấm vào thẻ màu cam để gỡ xuống xếp lại nhé.`, 'warn', 'Gợi ý');
+        }
+        renderStage2();
+      });
+
+      btnResetOrder.addEventListener('click', () => {
+        state.slots = [null, null, null, null];
+        state.orderChecked = false;
+        state.orderLocked = false;
+        deckOrder = shuffleNotSolved(STEP_CARDS);
+        playSound('pop');
+        setSoc('Kéo hoặc bấm chọn 4 thẻ để xếp đúng thứ tự từ Bước 1 đến Bước 4 nhé.');
+        renderStage2();
+      });
+
+      btnToStage3.addEventListener('click', () => {
+        playSound('step');
+        goStage(3);
+      });
+
+      /* STAGE 3: Sort photo cards into 3 baskets */
+      const sortDeckEl = document.getElementById('sortDeck');
+      const basketEls = [...document.querySelectorAll('.basket')];
+      const sortBoard = document.getElementById('sortBoard');
+      const sortFooter = document.getElementById('sortFooter');
+      const sortCounter = document.getElementById('sortCounter');
+      const celebrateBox = document.getElementById('celebrateBox');
+      const btnResetSort = document.getElementById('btnResetSort');
+      const btnPlayAgain = document.getElementById('btnPlayAgain');
+      const moodleCue = document.getElementById('moodleCue');
+      const standaloneLink = document.getElementById('standaloneLink');
+
+      const isEmbedded = window.self !== window.top;
+      if (!isEmbedded) {
+        moodleCue.hidden = true;
+        standaloneLink.hidden = false;
+      }
+
+      let sortOrder = [...SORT_ITEMS].sort(() => Math.random() - 0.5);
+
+      function renderStage3() {
+        const remaining = sortOrder.filter((item) => !state.sorted[item.id]);
+        if (state.selectedSortId && state.sorted[state.selectedSortId]) {
+          state.selectedSortId = null;
+        }
+        if (!state.selectedSortId && remaining.length > 0) {
+          state.selectedSortId = remaining[0].id;
+        }
+
+        sortDeckEl.innerHTML = '';
+        remaining.forEach((item) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'sort-card';
+          if (state.selectedSortId === item.id) card.classList.add('is-selected');
+          card.draggable = true;
+          card.dataset.sortId = item.id;
+          card.innerHTML = `
+            <div class="sort-thumb-wrap">
+              <img src="${item.img}" alt="${item.label}">
+              ${item.pill ? `<span class="file-pill">${item.pill}</span>` : ''}
+            </div>
+            <span class="sort-card-label">${item.label}</span>
+          `;
+
+          card.addEventListener('click', () => {
+            state.selectedSortId = item.id;
+            playSound('pop');
+            renderStage3();
+            setSoc(`Đang chọn "${item.label}". Giờ bấm vào giỏ phù hợp bên dưới nhé.`);
+          });
+
+          card.addEventListener('dragstart', (e) => {
+            state.draggingSortId = item.id;
+            state.selectedSortId = item.id;
+            e.dataTransfer?.setData('text/plain', item.id);
+          });
+
+          card.addEventListener('dragend', () => {
+            state.draggingSortId = null;
+          });
+
+          sortDeckEl.appendChild(card);
+        });
+
+        if (remaining.length === 0) {
+          sortDeckEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-weight:800;color:#2b8a5b;padding:8px;">Tất cả 4 tình huống đã vào đúng giỏ rồi.</div>';
+        }
+
+        basketEls.forEach((bEl) => {
+          const binName = bEl.dataset.bin;
+          bEl.classList.toggle('is-target', Boolean(state.selectedSortId) && remaining.length > 0);
+          const listEl = bEl.querySelector('.basket-items');
+          listEl.innerHTML = '';
+          SORT_ITEMS.filter((item) => state.sorted[item.id] === binName).forEach((item) => {
+            const chip = document.createElement('div');
+            chip.className = 'sorted-chip';
+            chip.innerHTML = `
+              <img src="${item.img}" alt="">
+              <span>${item.label}</span>
+              <span class="sorted-check" aria-hidden="true">✓</span>
+            `;
+            listEl.appendChild(chip);
+          });
+        });
+
+        const doneCount = Object.keys(state.sorted).length;
+        sortCounter.textContent = `Đã phân loại ${doneCount}/${SORT_ITEMS.length} tình huống`;
+
+        const finished = doneCount === SORT_ITEMS.length;
+        sortBoard.hidden = finished;
+        sortFooter.hidden = finished;
+        celebrateBox.classList.toggle('is-visible', finished);
+      }
+
+      function tryDropSort(itemId, binName) {
+        const item = SORT_ITEMS.find((x) => x.id === itemId);
+        if (!item || state.sorted[itemId]) return;
+
+        if (item.bin === binName) {
+          state.sorted[itemId] = binName;
+          state.selectedSortId = null;
+          const doneCount = Object.keys(state.sorted).length;
+          if (doneCount === SORT_ITEMS.length) {
+            state.stageDone[3] = true;
+            refreshStepper();
+            playSound('happy');
+            setSoc('Hoàn hảo! Em đã phân biệt được ảnh học, ảnh thử mới và các trường hợp cần cẩn thận.', 'good', 'Hoàn thành');
+          } else {
+            playSound('step');
+            setSoc(item.rightMsg, 'good', 'Đúng rồi');
+          }
+          renderStage3();
+        } else {
+          playSound('oops');
+          setSoc(item.wrongMsg, 'warn', 'Thử lại nhé');
+          const wrongCard = sortDeckEl.querySelector(`[data-sort-id="${itemId}"]`);
+          if (wrongCard) {
+            wrongCard.classList.remove('is-shake');
+            void wrongCard.offsetWidth;
+            wrongCard.classList.add('is-shake');
+          }
+        }
+      }
+
+      basketEls.forEach((bEl) => {
+        const binName = bEl.dataset.bin;
+        bEl.addEventListener('click', () => {
+          if (state.selectedSortId) {
+            tryDropSort(state.selectedSortId, binName);
+          }
+        });
+        bEl.addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && state.selectedSortId) {
+            e.preventDefault();
+            tryDropSort(state.selectedSortId, binName);
+          }
+        });
+        bEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          bEl.classList.add('is-over');
+        });
+        bEl.addEventListener('dragleave', () => {
+          bEl.classList.remove('is-over');
+        });
+        bEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          bEl.classList.remove('is-over');
+          const itemId = state.draggingSortId || e.dataTransfer?.getData('text/plain');
+          if (itemId) tryDropSort(itemId, binName);
+        });
+      });
+
+      function resetSortOnly() {
+        state.sorted = {};
+        state.selectedSortId = null;
+        state.stageDone[3] = false;
+        sortOrder = [...SORT_ITEMS].sort(() => Math.random() - 0.5);
+        refreshStepper();
+        renderStage3();
+      }
+
+      btnResetSort.addEventListener('click', () => {
+        playSound('pop');
+        resetSortOnly();
+        setSoc('Bấm chọn 1 thẻ ảnh rồi bấm vào đúng giỏ, hoặc kéo thẳng thẻ vào giỏ nhé.');
+      });
+
+      function resetEntireActivity() {
+        state.seen.clear();
+        state.stageDone = { 1: false, 2: false, 3: false };
+        flipCards.forEach((c) => {
+          c.classList.remove('is-flipped', 'is-seen');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        flipCounter.textContent = 'Đã lật 0/4 thẻ bước';
+        btnToStage2.classList.remove('is-ready');
+
+        state.slots = [null, null, null, null];
+        state.orderChecked = false;
+        state.orderLocked = false;
+        deckOrder = shuffleNotSolved(STEP_CARDS);
+        renderStage2();
+
+        resetSortOnly();
+        playSound('pop');
+        goStage(1);
+      }
+
+      btnPlayAgain.addEventListener('click', resetEntireActivity);
+      document.getElementById('btnResetAll').addEventListener('click', resetEntireActivity);
+
+      renderStage2();
+      renderStage3();
+      refreshStepper();
+    })();
+  </script>
+</body>
+
+</html>
