@@ -73,6 +73,22 @@ window.VIDEO_CAUHINH = {
   if (!s || s.v !== 1 || !Array.isArray(s.answered) || s.answered.length !== n) s = { v: 1, answered: Array(n).fill(false), t: 0, ended: false };
   let asking = -1;
   let maxT = 0;
+  const cho = document.getElementById('cho');
+
+  // Nạp cả video vào bộ nhớ (blob) rồi mới phát: tua được ngay cả khi máy chủ
+  // không trả từng đoạn tệp (HTTP Range), như một số cấu hình Moodle.
+  (async function load() {
+    const src = video.canPlayType('video/mp4') ? video.dataset.mp4 : video.dataset.webm;
+    note.textContent = 'Đang tải video…';
+    try {
+      const r = await fetch(src);
+      if (!r.ok) throw new Error(String(r.status));
+      video.src = URL.createObjectURL(await r.blob());
+    } catch (_) {
+      video.src = src;
+    }
+    status();
+  })();
 
   const nextCue = () => s.answered.findIndex(x => !x);
   const limit = () => { const k = nextCue(); return k < 0 ? Infinity : cfg.cues[k].at; };
@@ -102,7 +118,14 @@ window.VIDEO_CAUHINH = {
     if (Math.abs(video.currentTime - s.t) > 3) { s.t = video.currentTime; save(); }
     say();
   });
-  video.addEventListener('seeking', () => { if (video.currentTime > limit() + 0.05) video.currentTime = limit(); });
+  let warnTimer = 0;
+  video.addEventListener('seeking', () => {
+    if (video.currentTime > limit() + 0.05) {
+      video.currentTime = limit();
+      note.textContent = 'Em trả lời câu hỏi rồi mới tua tới được nhé.';
+      clearTimeout(warnTimer); warnTimer = setTimeout(status, 3000);
+    }
+  });
   video.addEventListener('play', () => { if (asking >= 0) video.pause(); });
   video.addEventListener('ended', () => { s.ended = true; s.t = 0; save(); status(); });
 
@@ -125,6 +148,7 @@ window.VIDEO_CAUHINH = {
   function ask(k) {
     asking = k;
     video.pause();
+    cho.hidden = false;
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) { /* bỏ qua */ }
     const q = cfg.cues[k];
     let tries = 0;
@@ -144,7 +168,7 @@ window.VIDEO_CAUHINH = {
     again.addEventListener('click', () => { view.unlock(); again.hidden = true; check.hidden = false; check.disabled = view.value() === null; });
     go.addEventListener('click', () => {
       s.answered[k] = true; s.t = q.at; asking = -1; save(); status();
-      panel.hidden = true; panel.textContent = '';
+      panel.hidden = true; panel.textContent = ''; cho.hidden = true;
       video.currentTime = q.at + 0.05;
       video.play().catch(() => {});
       video.focus();
@@ -160,7 +184,6 @@ window.VIDEO_CAUHINH = {
   video.addEventListener('error', () => {
     note.textContent = 'Không mở được video trên máy này. Em báo thầy cô nhé.';
   });
-  status();
   save();
   window.addEventListener('pagehide', () => { s.t = video.currentTime || s.t; save(); lms.finish(); });
 })();

@@ -7,7 +7,9 @@
 <link rel="stylesheet" href="../chung/tn.css">
 <style>
   .player{background:#1b2a33;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+  .player{position:relative}
   .player video{display:block;width:100%;aspect-ratio:16/9;background:#1b2a33}
+  .cho{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#5b34a0;color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;box-shadow:0 6px 16px #0005;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
   .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
   .tools .note{margin:0;flex:1;min-width:220px;font-weight:700;color:var(--ink)}
   #hoi{margin-top:18px}
@@ -22,12 +24,12 @@
   <ul class="how">
     <li>Em bấm ▶ để xem. Video dừng 4 lần để hỏi em.</li>
     <li>Trả lời xong, em bấm "Xem tiếp video".</li>
+    <li>Em tua lại được bất cứ lúc nào. Muốn tua tới, em trả lời câu hỏi trước nhé.</li>
   </ul>
   <div class="player">
-    <video id="video" controls playsinline preload="metadata" poster="poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture>
-      <source src="soc-tim-viec-cho-may.mp4" type="video/mp4">
-      <source src="soc-tim-viec-cho-may.webm" type="video/webm">
-    </video>
+    <video id="video" controls playsinline preload="auto" poster="poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture
+      data-mp4="soc-tim-viec-cho-may.mp4" data-webm="soc-tim-viec-cho-may.webm"></video>
+    <div class="cho" id="cho" hidden>Sóc đang hỏi em. Trả lời ở bên dưới nhé ↓</div>
   </div>
   <div class="tools" id="cong-cu"><p class="note" id="note" role="status"></p></div>
   <div id="hoi" hidden></div>

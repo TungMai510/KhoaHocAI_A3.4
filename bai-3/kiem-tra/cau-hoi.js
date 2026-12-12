@@ -109,3 +109,75 @@ window.TN_CAUHINH = {
     }
   ]
 };
+
+/* Đề thứ hai cho mỗi câu: lần làm lại đổi sang đề này (rồi đổi lại), cùng kỹ năng, khác tình huống. */
+[
+  { // 1 · Ai gặp khó
+    options: [
+      { t: 'Sân trường buổi trưa rất nóng.', ok: false },
+      { t: 'Bác bảo vệ khó nhớ xe đạp nào của bạn nào.', ok: true },
+      { t: 'Máy ảnh chụp rất đẹp.', ok: false }
+    ],
+    why: 'Câu đúng nói rõ ai (bác bảo vệ) và khó ở việc gì (nhớ xe của từng bạn).'
+  },
+  { // 2 · Máy học từ gì
+    box: 'AI giúp gợi ý tên các loại lá cây trong vườn trường.',
+    options: [
+      { t: 'Ảnh lá cây có ghi tên cây', ok: true },
+      { t: 'Ảnh lá cây không ghi tên', ok: false },
+      { t: 'Tiếng chim hót buổi sáng', ok: false }
+    ],
+    why: 'Máy cần ảnh lá có tên cây mới học được tên cây.'
+  },
+  { // 3 · Xếp 3 miếng
+    items: [
+      { t: 'Các bạn lớp 3 khó nhận ra tiếng nhạc cụ.', cat: 0 },
+      { t: 'Tiếng đàn, tiếng trống có ghi tên nhạc cụ.', cat: 1 },
+      { t: 'Nói tên nhạc cụ khi nghe tiếng.', cat: 2 }
+    ],
+    why: 'Các bạn lớp 3 gặp khó. Tiếng nhạc cụ có tên là dữ liệu. Nói tên nhạc cụ là việc máy giúp.'
+  },
+  { // 4 · Ý tưởng đủ 3 miếng
+    options: [
+      { t: 'Bạn trực vườn khó nhận ra lá bị bệnh. AI học từ ảnh lá có ghi "khỏe" hay "bệnh". AI gợi ý cây cần chăm.', ok: true },
+      { t: 'Bạn trực vườn khó nhận ra lá bị bệnh. AI gợi ý cây nào cần chăm sóc thêm.', ok: false },
+      { t: 'AI học từ ảnh lá có ghi "khỏe" hay "bệnh". AI gợi ý cây cần chăm.', ok: false }
+    ],
+    why: 'Ý đúng có đủ: ai gặp khó, máy học từ gì, máy giúp gì.'
+  },
+  { // 5 · Không cần AI
+    options: [
+      { t: 'Xếp hàng theo số thứ tự đã có.', ok: true },
+      { t: 'Gợi ý tên lá cây trong vườn.', ok: false },
+      { t: 'Gợi ý cây nào bị bệnh.', ok: false }
+    ],
+    why: 'Đã có số thứ tự rõ ràng, các bạn tự xếp được, không cần máy học.'
+  },
+  { // 6 · Máy sai thì làm gì
+    q: 'Máy gợi ý cây bị bệnh, nhưng có thể sai. Bạn trực vườn nên làm gì?',
+    options: [
+      { t: 'Nhờ cô xem lại lá cây thật.', ok: true },
+      { t: 'Nhổ cây ngay vì máy bảo thế.', ok: false },
+      { t: 'Thôi không tưới cây nữa.', ok: false }
+    ],
+    why: 'Máy chỉ gợi ý. Người dùng cần kiểm tra lại.'
+  },
+  { // 7 · Sửa miếng nào
+    q: 'Bạn hỏi: "Ai sẽ dùng máy này?". Em sửa miếng nào cho rõ?',
+    options: [
+      { t: 'Ai gặp khó?', ok: false },
+      { t: 'Máy học từ gì?', ok: false },
+      { t: 'Máy giúp gì?', ok: false },
+      { t: 'Ai dùng?', ok: true }
+    ],
+    why: 'Bạn hỏi về người dùng máy, đó là miếng "Ai dùng?".'
+  },
+  { // 8 · Bản rõ hơn
+    q: 'Bản nào rõ hơn cho miếng "Ai gặp khó?"',
+    options: [
+      { t: 'Mọi người đều gặp khó.', ok: false },
+      { t: 'Bạn trực nhật khó chọn thùng cho chai, lon.', ok: true }
+    ],
+    why: 'Bản rõ hơn nói rõ ai, và khó ở việc gì.'
+  }
+].forEach((alt, i) => { window.TN_CAUHINH.questions[i].alt = alt; });

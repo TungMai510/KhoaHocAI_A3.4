@@ -363,12 +363,16 @@
     let s = st.read();
     if (!s || s.v !== 1 || !Array.isArray(s.orders) || s.orders.length !== n) s = fresh(null);
     function fresh(old) {
-      return { v: 1, i: -1, answers: Array(n).fill(null), orders: cfg.questions.map(makeOrder), submitted: false,
+      return { v: 1, i: -1, answers: Array(n).fill(null), set: old ? ((old.set || 0) + 1) % 2 : 0, orders: null, submitted: false,
         best: old ? old.best : 0, bestGrade: old ? old.bestGrade : null, tries: old ? old.tries : 0, last: old ? old.last : null };
     }
 
+    // Mỗi câu kiểm tra có 2 đề (đề gốc và đề "alt"). Lần làm lại đổi đề,
+    // để điểm làm lại phản ánh hiểu bài chứ không phải nhớ đáp án lần trước.
+    function pick(i) { const q = cfg.questions[i]; return (s.set === 1 && q.alt) ? Object.assign({}, q, q.alt) : q; }
+    if (!Array.isArray(s.orders)) s.orders = cfg.questions.map((_, i) => makeOrder(pick(i)));
     function grade(answers) {
-      const right = cfg.questions.map((q, i) => correct(q, answers[i]));
+      const right = cfg.questions.map((_, i) => correct(pick(i), answers[i]));
       const byObj = cfg.objectives.map((o, oi) => {
         const idx = cfg.questions.map((q, i) => (q.obj === oi ? i : -1)).filter(i => i >= 0);
         return { got: idx.filter(i => right[i]).length, of: idx.length };
@@ -412,7 +416,7 @@
     }
 
     function ask() {
-      const q = cfg.questions[s.i];
+      const q = pick(s.i);
       top.update(s.i, n, s.answers.map(a => a !== null));
       const box = el('div');
       main.textContent = '';
@@ -462,11 +466,11 @@
       main.textContent = '';
       const lv = cfg.level(g.byObj);
       const again = el('button', { type: 'button', class: 'btn ghost', text: 'Làm lại bài' });
-      again.addEventListener('click', () => { s = fresh(s); s.i = 0; save(); ask(); });
+      again.addEventListener('click', () => { s = fresh(s); s.orders = cfg.questions.map((_, i) => makeOrder(pick(i))); s.i = 0; save(); ask(); });
       const list = el('ul', { class: 'review' });
-      cfg.questions.forEach((q, i) => list.append(el('li', { class: g.right[i] ? '' : 'no' },
+      cfg.questions.forEach((_, i) => { const q = pick(i); return list.append(el('li', { class: g.right[i] ? '' : 'no' },
         el('b', { text: `Câu ${i + 1} · ${g.right[i] ? 'Đúng' : s.answers[i] === null ? 'Chưa làm' : 'Chưa đúng'} · ${q.short}` }),
-        el('span', { text: q.why }))));
+        el('span', { text: q.why }))); });
       const objs = el('ul', { class: 'review' });
       cfg.objectives.forEach((o, oi) => objs.append(el('li', { class: g.byObj[oi].got >= o.pass ? '' : 'no' },
         el('b', { text: `${o.name}: ${g.byObj[oi].got}/${g.byObj[oi].of} câu` }), el('span', { text: o.what }))));
