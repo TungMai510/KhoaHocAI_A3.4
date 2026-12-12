@@ -110,7 +110,7 @@ window.VIDEO_CAUHINH = {
   let readOn = false, lastCap = -1;
   const readBtn = el('button', { type: 'button', class: 'btn ghost small', 'data-say': '', hidden: true, 'aria-pressed': 'false', text: '🔊 Đọc lời: Tắt' });
   readBtn.addEventListener('click', () => { readOn = !readOn; readBtn.setAttribute('aria-pressed', String(readOn)); readBtn.textContent = '🔊 Đọc lời: ' + (readOn ? 'Bật' : 'Tắt'); if (!readOn) speech.stop(); });
-  document.getElementById('cong-cu').append(readBtn);
+  // Video đã có giọng đọc (Piper, giọng vi_VN vais1000), nên không gắn nút đọc bằng giọng của máy.
   function say() {
     if (!readOn || video.paused || !window.speechSynthesis) return;
     const i = cfg.caps.findIndex(c => video.currentTime >= c[0] && video.currentTime < c[1]);
