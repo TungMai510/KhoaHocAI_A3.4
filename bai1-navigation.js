@@ -58,7 +58,10 @@
     navigation.append(expand);
   }
 
-  link('Về Moodle', course ? moodle.href : (moodle?.origin || (scorm ? location.origin : school)) + '/my/courses.php', framed && !scorm ? '_blank' : '_top');
+  const returnUrl = moodle?.origin === legacySchool || location.origin === legacySchool
+    ? (course ? moodle.href : legacySchool + '/course/view.php?id=10')
+    : school + '/course/section.php?id=47';
+  link('Về Moodle', returnUrl, framed && !scorm ? '_blank' : '_top');
   document.body.classList.add('has-bai1-navigation');
   document.body.prepend(navigation);
 })();
