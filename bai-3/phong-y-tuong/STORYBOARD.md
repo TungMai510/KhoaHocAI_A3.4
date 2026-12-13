@@ -70,7 +70,7 @@ Mọi chữ học sinh thấy hoặc nghe dùng **"miếng ghép"** (hoặc gọ
 | C4 | Làm thêm | Người dùng hỏi | Rút thẻ câu hỏi, chọn 1 miếng, viết bản rõ hơn | Miếng được sửa | 4 phút | 4.D1.MR1 · Q6 |
 | HS | Hồ sơ · Q5 + Q6 | Em là Nhà thiết kế lắng nghe | Sao chép / in / nộp | 2 bảng + bảng mở rộng | 1 phút | Q5 · Q6 |
 
-Thời lượng gồm Phần A khoảng 8 phút, Phần B khoảng 15 phút và Phần C khoảng 10 phút. Học sinh cốt lõi dừng được sau Phiếu Q5.
+Thời lượng theo Phụ lục tiến trình 03 của nhóm: Phần A ở Tiết 5 phút 5–12, Phần B phút 12–23; Phần C ở Tiết 6 phút 5–30. Học sinh cốt lõi dừng được sau Phiếu Q5.
 
 ---
 
