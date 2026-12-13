@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 3 · Bản in: Tự luyện và Kiểm tra cuối bài</title>
+<style>
+@font-face{font-family:Nunito;src:url('phong-y-tuong/fonts/nunito-regular.ttf') format('truetype');font-weight:400 600}
+@font-face{font-family:Nunito;src:url('phong-y-tuong/fonts/nunito-extra-bold.ttf') format('truetype');font-weight:700 900}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,Arial,sans-serif;color:#111;background:#eef1f3;font-size:15px;line-height:1.45}
+.bar{position:sticky;top:0;background:#1f4e79;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
+.bar button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:0;cursor:pointer}
+.page{background:#fff;width:210mm;min-height:297mm;margin:12px auto;padding:14mm 15mm;box-shadow:0 1px 4px #0002;page-break-after:always}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:#333;margin:0 0 8px}
+.name{display:flex;gap:16px;margin:8px 0 12px}
+.name span{flex:1;border-bottom:1px dotted #444;padding-bottom:2px}
+.q{border:1.5px solid #c9d3da;border-radius:10px;padding:8px 12px;margin:0 0 9px;break-inside:avoid}
+.q b.n{display:inline-block;min-width:26px}
+.box{background:#f3f6f8;border-left:4px solid #1f4e79;padding:4px 8px;margin:5px 0}
+.opt{margin:3px 0 3px 26px}
+.mark{display:inline-block;width:17px;height:17px;border:1.5px solid #222;margin-right:8px;vertical-align:-3px}
+.mark.round{border-radius:50%}
+table{border-collapse:collapse;width:100%;margin-top:5px}
+th,td{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}
+td.c{width:16%;text-align:center}
+.tag{font-size:12px;font-weight:700;color:#1f4e79}
+.key td,.key th{font-size:13.5px}
+.note{font-size:13px;color:#333}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:0}}
+@page{size:A4;margin:0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>Bản in Bài 3: Tự luyện (mục 04) và Kiểm tra cuối bài (mục 06)</strong>
+  <button onclick="window.print()">In / Lưu PDF</button>
+  <span class="note" style="color:#fff">Dùng khi lớp không có máy. Cùng câu hỏi với Moodle. Trang cuối là đáp án cho giáo viên.</span>
+</div>
+<div id="out"></div>
+
+<script src="tu-luyen/cau-hoi.js"></script>
+<script>window.TL = window.TN_CAUHINH;</script>
+<script src="kiem-tra/cau-hoi.js"></script>
+<script>
+(function () {
+  const TL = window.TL, KT = window.TN_CAUHINH;
+  const L = 'ABCD';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Trộn cố định theo số câu để đáp án không luôn ở A (bản in nào cũng giống nhau).
+  function order(n, seed) {
+    const a = [...Array(n).keys()]; let s = seed * 9301 + 49297;
+    for (let i = n - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  const pick = (q, alt) => alt && q.alt ? Object.assign({}, q, q.alt) : q;
+
+  function qHtml(q, i, seed) {
+    let h = `<div class="q"><b class="n">${i + 1}.</b> <b>${esc(q.q)}</b>`;
+    if (q.box) h += `<div class="box">${esc(q.box)}</div>`;
+    if (q.type === 'xep') {
+      h += `<div class="note">Đánh dấu ✓ vào miếng ghép đúng của mỗi câu.</div><table><tr><th>Câu</th>${q.cats.map(c => `<th class="c">${esc(c)}</th>`).join('')}</tr>`;
+      order(q.items.length, seed).forEach(k => { h += `<tr><td>${esc(q.items[k].t)}</td>${q.cats.map(() => '<td class="c"></td>').join('')}</tr>`; });
+      h += '</table>';
+    } else {
+      const multi = q.type === 'chonnhieu';
+      h += `<div class="note">${multi ? `Chọn ${q.need || 2} ý.` : 'Chọn 1 ý.'}</div>`;
+      order(q.options.length, seed).forEach((k, j) => { h += `<div class="opt"><span class="mark${multi ? '' : ' round'}"></span><b>${L[j]}.</b> ${esc(q.options[k].t)}</div>`; });
+    }
+    return h + '</div>';
+  }
+  function answer(q, seed) {
+    if (q.type === 'xep') return order(q.items.length, seed).map(k => `“${esc(q.items[k].t)}” → ${esc(q.cats[q.items[k].cat])}`).join('<br>');
+    return order(q.options.length, seed).map((k, j) => q.options[k].ok ? L[j] : null).filter(Boolean).join(', ');
+  }
+  function sheet(title, sub, qs, seedBase, extra) {
+    return `<section class="page"><h1>${title}</h1><p class="sub">${sub}</p>
+      <div class="name"><span>Họ và tên:</span><span style="flex:.5">Lớp:</span></div>
+      ${qs.map((q, i) => qHtml(q, i, seedBase + i)).join('')}${extra || ''}</section>`;
+  }
+  function keyRows(qs, seedBase, withObj) {
+    return qs.map((q, i) => `<tr><td>${i + 1}</td>${withObj ? `<td>${KT.objectives[q.obj].id}</td>` : ''}<td>${answer(q, seedBase + i)}</td><td>${esc(q.why || '')}</td></tr>`).join('');
+  }
+
+  const kt1 = KT.questions.map(q => pick(q, false)), kt2 = KT.questions.map(q => pick(q, true));
+  let out = '';
+  out += sheet('Bài 3 · Tự luyện: Đủ 3 miếng chưa?', 'Mỗi ý tưởng AI có 3 miếng: <b>Ai gặp khó? · Máy học từ gì? · Máy giúp gì?</b> Làm xong, em đổi phiếu với bạn để soát.', TL.questions, 100);
+  out += sheet('Bài 3 · Kiểm tra cuối bài · Đề 1', 'Em làm một mình. Câu 1–5: ý tưởng đủ 3 miếng. Câu 6–8: người dùng và cách dùng.', kt1, 200);
+  out += sheet('Bài 3 · Kiểm tra cuối bài · Đề 2', 'Dùng khi em làm lại. Cùng kỹ năng với Đề 1, khác tình huống.', kt2, 300);
+  out += `<section class="page key"><h1>Đáp án cho giáo viên</h1>
+    <p class="sub">Cùng câu hỏi với Moodle (mục 04, 06); thứ tự lựa chọn trên giấy đã trộn nên chữ cái có thể khác màn hình. Câu hỏi là minh họa, chờ người phụ trách Bài 3 duyệt.</p>
+    <h2 style="font-size:16px">Tự luyện (không xếp mức; xem câu nhiều em sai để nhắc chung)</h2>
+    <table><tr><th>Câu</th><th>Đáp án</th><th>Giải thích</th></tr>${keyRows(TL.questions, 100, false)}</table>
+    <h2 style="font-size:16px">Kiểm tra · Đề 1</h2>
+    <table><tr><th>Câu</th><th>YCCĐ</th><th>Đáp án</th><th>Giải thích</th></tr>${keyRows(kt1, 200, true)}</table>
+    <h2 style="font-size:16px">Kiểm tra · Đề 2</h2>
+    <table><tr><th>Câu</th><th>YCCĐ</th><th>Đáp án</th><th>Giải thích</th></tr>${keyRows(kt2, 300, true)}</table>
+    <h2 style="font-size:16px">Xếp mức bài kiểm tra</h2>
+    <p class="note">Câu xếp miếng chỉ tính đúng khi cả 3 dòng đúng; câu chọn 2 ý chỉ tính đúng khi chọn đủ và không chọn thừa.<br>
+    <b>Cần luyện thêm:</b> đúng dưới 4/5 câu 1–5. <b>Đạt:</b> đúng ít nhất 4/5 câu 1–5 (4.D1.1). <b>Thể hiện tốt:</b> đúng 5/5 câu 1–5 và ít nhất 2/3 câu 6–8 (4.D1.MR1).<br>
+    Phiếu Q5 vẫn là minh chứng chính cho 4.D1.1; khi kết quả lệch nhau, giáo viên dựa vào Q5 và hỏi lại em.</p></section>`;
+  document.getElementById('out').innerHTML = out;
+})();
+</script>
+</body>
+</html>
